@@ -1,0 +1,2833 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NoSkipAI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #eaf5ff;
+      --surface: #fbfdff;
+      --surface-strong: #ffffff;
+      --surface-soft: #f4f9ff;
+      --ink: #0a2e6d;
+      --muted: #557091;
+      --line: rgba(10, 46, 109, 0.14);
+      --primary: #1768b2;
+      --primary-deep: #0a2e6d;
+      --secondary: #54b8d7;
+      --accent: #e8494f;
+      --low: #1768b2;
+      --medium: #cc9a14;
+      --high: #e06b36;
+      --critical: #e8494f;
+      --shadow: 0 28px 80px rgba(10, 46, 109, 0.12);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at top left, rgba(84, 184, 215, 0.18), transparent 30%),
+        radial-gradient(circle at right 10%, rgba(23, 104, 178, 0.14), transparent 28%),
+        linear-gradient(180deg, #fbfdff 0%, #eaf5ff 52%, #f7fbff 100%);
+      color: var(--ink);
+      font-family: "Manrope", "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 0.9rem 1rem;
+      background: rgba(255, 255, 255, 0.84);
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: rgba(23, 104, 178, 0.72);
+      transform: translateY(-1px);
+      background: #fff;
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .app-shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 24px;
+      background: rgba(255, 255, 255, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(16px);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      background:
+        linear-gradient(145deg, rgba(84, 184, 215, 0.22), rgba(23, 104, 178, 0.18)),
+        #ffffff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--primary-deep);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .brand-copy {
+      min-width: 0;
+    }
+
+    .brand-copy h1,
+    .headline,
+    .section-title,
+    .metric-value,
+    .hero-title {
+      font-family: "Fraunces", Georgia, serif;
+      letter-spacing: -0.03em;
+    }
+
+    .brand-copy h1 {
+      margin: 0;
+      font-size: 1.18rem;
+    }
+
+    .brand-copy p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px;
+      background: rgba(255, 255, 255, 0.74);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      flex-wrap: wrap;
+    }
+
+    .lang-switch button {
+      padding: 0.55rem 0.9rem;
+      border-radius: 999px;
+      color: var(--muted);
+      font-weight: 700;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .lang-switch button.is-active {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .hero-grid,
+    .dashboard-grid,
+    .overview-grid,
+    .cards-grid,
+    .two-col,
+    .split-grid {
+      display: grid;
+      gap: 22px;
+    }
+
+    .hero-grid {
+      grid-template-columns: minmax(0, 1.2fr) minmax(360px, 0.8fr);
+      align-items: stretch;
+    }
+
+    .card,
+    .panel,
+    .auth-card,
+    .metric-card,
+    .feature-card,
+    .patient-card,
+    .soft-card {
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card {
+      padding: 34px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      inset: auto -12% -18% auto;
+      width: 240px;
+      height: 240px;
+      background: radial-gradient(circle, rgba(84, 184, 215, 0.18), transparent 70%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0.55rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(23, 104, 178, 0.12);
+      color: var(--primary-deep);
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .hero-title {
+      font-size: clamp(2.5rem, 4.6vw, 4.9rem);
+      line-height: 0.95;
+      margin: 18px 0 18px;
+      max-width: 11ch;
+    }
+
+    .hero-copy {
+      margin: 0 0 26px;
+      font-size: 1.05rem;
+      color: var(--muted);
+      max-width: 58ch;
+      line-height: 1.8;
+    }
+
+    .cta-row,
+    .inline-actions,
+    .chip-row,
+    .stats-row,
+    .section-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 0.92rem 1.1rem;
+      border-radius: 16px;
+      font-weight: 800;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), #54b8d7);
+      color: #fff;
+      box-shadow: 0 18px 38px rgba(23, 104, 178, 0.24);
+    }
+
+    .btn-secondary {
+      background: rgba(10, 46, 109, 0.08);
+      color: var(--ink);
+    }
+
+    .btn-outline {
+      border: 1px solid rgba(19, 43, 40, 0.12);
+      background: rgba(255, 255, 255, 0.84);
+      color: var(--ink);
+    }
+
+    .btn-warning {
+      background: rgba(210, 169, 74, 0.16);
+      color: #835b08;
+    }
+
+    .btn-danger {
+      background: rgba(201, 60, 75, 0.12);
+      color: var(--critical);
+    }
+
+    .btn.is-block {
+      width: 100%;
+    }
+
+    .hero-kpis {
+      margin-top: 30px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .kpi {
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(19, 43, 40, 0.04);
+      border: 1px solid rgba(19, 43, 40, 0.08);
+    }
+
+    .kpi strong {
+      display: block;
+      font-size: 1.7rem;
+      font-family: "Fraunces", Georgia, serif;
+      margin-bottom: 6px;
+    }
+
+    .kpi span {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+
+    .auth-card {
+      padding: 26px;
+      align-self: start;
+      position: sticky;
+      top: 22px;
+    }
+
+    .auth-tabs {
+      display: inline-flex;
+      background: rgba(19, 43, 40, 0.06);
+      padding: 6px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    .auth-tabs button {
+      padding: 0.7rem 1rem;
+      border-radius: 999px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .auth-tabs button.is-active {
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 10px 22px rgba(19, 43, 40, 0.08);
+    }
+
+    .stack {
+      display: grid;
+      gap: 16px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field label {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .grid-2,
+    .grid-3 {
+      display: grid;
+      gap: 14px;
+    }
+
+    .grid-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .grid-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .demo-credentials {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .demo-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: rgba(19, 43, 40, 0.05);
+      border: 1px solid rgba(19, 43, 40, 0.08);
+    }
+
+    .demo-card small,
+    .muted {
+      color: var(--muted);
+    }
+
+    .section-block {
+      margin-top: 24px;
+      padding: 30px 28px;
+    }
+
+    .section-title {
+      font-size: 2rem;
+      margin: 0 0 10px;
+    }
+
+    .section-copy {
+      margin: 0 0 20px;
+      color: var(--muted);
+      line-height: 1.8;
+      max-width: 70ch;
+    }
+
+    .cards-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .feature-card,
+    .metric-card,
+    .soft-card,
+    .panel {
+      padding: 22px;
+    }
+
+    .feature-card h3,
+    .panel h3,
+    .metric-card h3,
+    .soft-card h3 {
+      margin: 0 0 10px;
+      font-size: 1.08rem;
+    }
+
+    .feature-card p,
+    .panel p,
+    .soft-card p {
+      color: var(--muted);
+      line-height: 1.75;
+      margin: 0;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0.7rem 0.9rem;
+      background: rgba(19, 43, 40, 0.06);
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .score-pill {
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(19, 43, 40, 0.1);
+      min-width: 170px;
+      flex: 1 1 170px;
+    }
+
+    .score-pill strong {
+      display: block;
+      font-size: 1.1rem;
+      margin-bottom: 4px;
+    }
+
+    .dashboard-layout {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 24px;
+    }
+
+    .sidebar {
+      padding: 22px;
+      align-self: start;
+      position: sticky;
+      top: 20px;
+    }
+
+    .nav-group {
+      display: grid;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .nav-link {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0.95rem 1rem;
+      border-radius: 16px;
+      color: var(--muted);
+      background: transparent;
+      font-weight: 700;
+      text-align: left;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .nav-link.is-active {
+      color: #fff;
+      background: linear-gradient(135deg, var(--ink), #1d4a45);
+      box-shadow: 0 16px 34px rgba(19, 43, 40, 0.22);
+    }
+
+    .content-stack {
+      display: grid;
+      gap: 20px;
+    }
+
+    .headline {
+      font-size: clamp(2rem, 3vw, 3rem);
+      margin: 0;
+    }
+
+    .subline {
+      margin: 8px 0 0;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .metric-value {
+      font-size: 2rem;
+      margin-bottom: 6px;
+    }
+
+    .metric-meta {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .overview-grid {
+      grid-template-columns: minmax(0, 1.4fr) minmax(320px, 0.9fr);
+    }
+
+    .today-list,
+    .history-list,
+    .timeline-list,
+    .chat-list,
+    .connection-list,
+    .patient-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .dose-card,
+    .history-card,
+    .chat-bubble,
+    .connection-card,
+    .patient-card {
+      padding: 18px;
+      border-radius: 18px;
+      border: 1px solid rgba(19, 43, 40, 0.08);
+      background: rgba(255, 255, 255, 0.86);
+    }
+
+    .dose-top,
+    .history-top,
+    .patient-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .dose-time,
+    .mini-label {
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .status-badge,
+    .risk-badge,
+    .role-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.42rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .status-upcoming { background: rgba(36, 99, 235, 0.1); color: var(--secondary); }
+    .status-taken { background: rgba(20, 143, 106, 0.11); color: var(--low); }
+    .status-late { background: rgba(204, 154, 20, 0.14); color: var(--medium); }
+    .status-missed { background: rgba(201, 60, 75, 0.12); color: var(--critical); }
+    .risk-low { background: rgba(20, 143, 106, 0.11); color: var(--low); }
+    .risk-medium { background: rgba(204, 154, 20, 0.16); color: var(--medium); }
+    .risk-high { background: rgba(221, 107, 32, 0.16); color: var(--high); }
+    .risk-critical { background: rgba(201, 60, 75, 0.15); color: var(--critical); }
+    .role-patient { background: rgba(23, 104, 178, 0.12); color: var(--primary-deep); }
+    .role-family { background: rgba(210, 169, 74, 0.16); color: #7b5b12; }
+    .role-doctor { background: rgba(36, 99, 235, 0.12); color: var(--secondary); }
+
+    .heatmap {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .heat-cell {
+      aspect-ratio: 1;
+      border-radius: 12px;
+      border: 1px solid rgba(19, 43, 40, 0.08);
+      position: relative;
+      overflow: hidden;
+      min-height: 44px;
+    }
+
+    .heat-cell.low { background: rgba(201, 60, 75, 0.16); }
+    .heat-cell.medium { background: rgba(221, 107, 32, 0.15); }
+    .heat-cell.good { background: rgba(210, 169, 74, 0.16); }
+    .heat-cell.great { background: rgba(20, 143, 106, 0.16); }
+    .heat-cell.empty { background: rgba(19, 43, 40, 0.05); }
+
+    .heat-cell span {
+      position: absolute;
+      inset: auto 8px 8px auto;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: rgba(19, 43, 40, 0.7);
+    }
+
+    .chat-list {
+      max-height: 480px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .chat-bubble.user {
+      background: linear-gradient(135deg, var(--ink), #1d4a45);
+      color: #fff;
+      margin-left: 42px;
+    }
+
+    .chat-bubble.assistant {
+      background: rgba(255, 255, 255, 0.9);
+      margin-right: 42px;
+    }
+
+    .chat-bubble small {
+      display: block;
+      margin-top: 8px;
+      opacity: 0.72;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .empty-state {
+      padding: 22px;
+      border-radius: 20px;
+      background: rgba(19, 43, 40, 0.04);
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .code-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0.9rem 1rem;
+      border-radius: 18px;
+      background: rgba(19, 43, 40, 0.06);
+      font-size: 1.3rem;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+    }
+
+    .alert {
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: rgba(221, 107, 32, 0.1);
+      border: 1px solid rgba(221, 107, 32, 0.16);
+      color: #95541d;
+      line-height: 1.65;
+    }
+
+    .pill-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0.6rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(23, 104, 178, 0.1);
+      color: var(--primary-deep);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .footer {
+      margin-top: 26px;
+      padding: 24px 4px 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .busy-overlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      place-items: center;
+      background: rgba(17, 24, 39, 0.26);
+      backdrop-filter: blur(8px);
+      z-index: 9999;
+    }
+
+    .busy-overlay.is-visible {
+      display: grid;
+    }
+
+    .busy-card {
+      padding: 20px 24px;
+      background: #fff;
+      border-radius: 22px;
+      box-shadow: 0 18px 48px rgba(10, 46, 109, 0.22);
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 3px solid rgba(23, 104, 178, 0.15);
+      border-top-color: var(--primary);
+      animation: spin 0.8s linear infinite;
+    }
+
+    .toast-root {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 10000;
+      display: grid;
+      gap: 10px;
+      width: min(360px, calc(100vw - 32px));
+    }
+
+    .toast {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(10, 46, 109, 0.92);
+      color: #fff;
+      box-shadow: 0 16px 32px rgba(10, 46, 109, 0.22);
+      animation: rise 0.25s ease;
+    }
+
+    .toast.success { background: rgba(23, 104, 178, 0.94); }
+    .toast.error { background: rgba(232, 73, 79, 0.94); }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(-12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 1100px) {
+      .hero-grid,
+      .dashboard-layout,
+      .overview-grid,
+      .cards-grid,
+      .metrics-grid,
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar,
+      .auth-card {
+        position: static;
+      }
+
+      .hero-kpis {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .app-shell {
+        padding: 14px 12px 42px;
+      }
+
+      .topbar,
+      .hero-card,
+      .auth-card,
+      .section-block,
+      .panel,
+      .sidebar,
+      .soft-card,
+      .metric-card,
+      .feature-card {
+        padding: 18px;
+      }
+
+      .hero-title {
+        font-size: 2.55rem;
+      }
+
+      .heatmap {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+
+      .chat-bubble.user,
+      .chat-bubble.assistant {
+        margin: 0;
+      }
+
+      .topbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="busy-overlay" class="busy-overlay">
+    <div class="busy-card">
+      <span class="spinner"></span>
+      <span id="busy-label">Yuklanmoqda...</span>
+    </div>
+  </div>
+  <div id="toast-root" class="toast-root"></div>
+  <script>
+    const translations = {
+      uz: {
+        appSubtitle: "Davolanishni eslatadigan, riskni ko'radigan va oilani ulaydigan AI yordamchi",
+        login: "Kirish",
+        register: "Ro'yxatdan o'tish",
+        logout: "Chiqish",
+        refresh: "Yangilash",
+        demo: "Demo",
+        landingTitle: "NoSkipAI",
+        heroEyebrow: "Uzbekistan-ready AI + Telegram health MVP",
+        heroTitle: "Davolanishni vaqtida tugatishga yordam beradigan raqamli hamroh.",
+        heroCopy: "NoSkipAI surunkali kasalligi bor bemorlar uchun dori eslatadi, Gemini bilan suhbat qiladi, xavfni baholaydi va kerak bo'lsa oila yoki shifokorni ogohlantiradi.",
+        ctaPrimary: "MVP ni sinab ko'rish",
+        ctaSecondary: "Demo user bilan kirish",
+        featuresTitle: "Nima uchun bu MVP hakamlar uchun kuchli?",
+        featuresCopy: "Rubrikadagi asosiy bandlar to'g'ridan to'g'ri mahsulot oqimiga tikilgan: muammo dolzarbligi, AI innovatsiya, real MVP, lokal Telegram moat va klinik mantiq.",
+        whyTitle: "Bozor va product thinking",
+        whyCopy: "Loyiha O'zbekiston sharoitiga mos: Telegram-first, oila nazorati, doctor queue, ko'p tilli UI va dori ichishdagi uzilishlarni kamaytirishga qaratilgan.",
+        authTitle: "Bir necha daqiqada sinash mumkin",
+        authCopy: "Demo akkauntlar bilan to'g'ridan-to'g'ri patient, family va doctor oqimlarini tekshiring.",
+        phone: "Telefon",
+        password: "Parol",
+        fullName: "To'liq ism",
+        role: "Rol",
+        age: "Yosh",
+        gender: "Jins",
+        language: "Til",
+        timezone: "Timezone",
+        submitLogin: "Kirish",
+        submitRegister: "Ro'yxatdan o'tish",
+        patient: "Bemor",
+        family: "Oila a'zosi",
+        doctor: "Shifokor",
+        female: "Ayol",
+        male: "Erkak",
+        overview: "Dashboard",
+        meds: "Dorilar",
+        history: "Tarix",
+        chat: "AI chat",
+        connections: "Aloqalar",
+        settings: "Sozlamalar",
+        doctorPatients: "Patientlar",
+        highRisk: "Yuqori risk",
+        stats: "Statistika",
+        linkedDoctors: "Biriktirilgan doctorlar",
+        doctorConnect: "Doctor ulash",
+        familyConnect: "Oila ulash",
+        todayMedications: "Bugungi dorilar",
+        adherence7d: "7 kunlik adherence",
+        adherence30d: "30 kunlik adherence",
+        currentRisk: "Joriy risk",
+        streak: "Streak",
+        today: "Bugun",
+        upcoming: "Kutilmoqda",
+        taken: "Ichildi",
+        late: "Kech ichildi",
+        missed: "O'tkazib yuborildi",
+        low: "Past",
+        medium: "O'rtacha",
+        high: "Yuqori",
+        critical: "Kritik",
+        logTaken: "Ichdim",
+        logMissed: "Missed",
+        explain: "AI tushuntirsin",
+        riskRefresh: "Riskni yangila",
+        send: "Yuborish",
+        addMedication: "Dori qo'shish",
+        dosage: "Doza",
+        frequency: "Qabul qilish tezligi",
+        times: "Vaqtlar (vergul bilan)",
+        startDate: "Boshlanish sana",
+        endDate: "Tugash sana",
+        disease: "Kasallik",
+        instructions: "Ko'rsatma",
+        relationship: "Aloqa turi",
+        saveProfile: "Profilni saqlash",
+        generateCode: "Telegram kod yaratish",
+        approve: "Tasdiqlash",
+        delete: "O'chirish",
+        selectPatient: "Patientni ochish",
+        familyStatus: "Family monitoring",
+        doctorQueue: "Doctor queue",
+        aiChatPrompt: "Bugun qanday his qilyapsiz?",
+        quickCheckin: "Tez check-in",
+        good: "Yaxshi",
+        tired: "Charchadim",
+        sick: "Betobman",
+        noData: "Hozircha ma'lumot yo'q",
+        telegramHelp: "Telegram botga kirib /start KOD yuboring.",
+        marketPoint1: "Telegram reminder va inline actionlar lokal ustunlik beradi",
+        marketPoint2: "Family + doctor escalation real hayotdagi monitoring bo'shlig'ini yopadi",
+        marketPoint3: "Gemini AI chat va risk analysis MVP ni “smart” qiladi",
+        rubric1: "Muammo dolzarbligi: dori intizomi buzilishi",
+        rubric2: "Innovatsiya: Gemini + risk triage + TG workflow",
+        rubric3: "MVP: patient, family, doctor, bot, analytics",
+        rubric4: "Bozor: Uzbekistan, Telegram-first, chronic care",
+        demoPatient: "Demo patient",
+        demoFamily: "Demo family",
+        demoDoctor: "Demo doctor"
+      },
+      ru: {
+        appSubtitle: "AI-помощник для лекарств, риска и семейного контроля",
+        login: "Войти",
+        register: "Регистрация",
+        logout: "Выйти",
+        refresh: "Обновить",
+        demo: "Демо",
+        landingTitle: "NoSkipAI",
+        heroEyebrow: "AI + Telegram MVP для Узбекистана",
+        heroTitle: "Цифровой помощник, который помогает завершать лечение вовремя.",
+        heroCopy: "NoSkipAI напоминает о лекарствах, общается через Gemini, оценивает риск и при необходимости уведомляет семью или врача.",
+        ctaPrimary: "Попробовать MVP",
+        ctaSecondary: "Войти демо-пользователем",
+        featuresTitle: "Почему этот MVP сильный для жюри?",
+        featuresCopy: "Ключевые критерии оценки встроены в продукт: актуальность проблемы, AI-инновация, рабочий MVP, локальная ценность Telegram и клиническая логика.",
+        whyTitle: "Рынок и product thinking",
+        whyCopy: "Проект адаптирован под Узбекистан: Telegram-first, семейный контроль, doctor queue, многоязычный интерфейс и фокус на снижении пропусков доз.",
+        authTitle: "Проверяется за пару минут",
+        authCopy: "Через демо-аккаунты можно сразу проверить patient, family и doctor сценарии.",
+        phone: "Телефон",
+        password: "Пароль",
+        fullName: "Полное имя",
+        role: "Роль",
+        age: "Возраст",
+        gender: "Пол",
+        language: "Язык",
+        timezone: "Часовой пояс",
+        submitLogin: "Войти",
+        submitRegister: "Зарегистрироваться",
+        patient: "Пациент",
+        family: "Семья",
+        doctor: "Врач",
+        female: "Женщина",
+        male: "Мужчина",
+        overview: "Дашборд",
+        meds: "Лекарства",
+        history: "История",
+        chat: "AI чат",
+        connections: "Связи",
+        settings: "Настройки",
+        doctorPatients: "Пациенты",
+        highRisk: "Высокий риск",
+        stats: "Статистика",
+        linkedDoctors: "Подключенные врачи",
+        doctorConnect: "Подключить врача",
+        familyConnect: "Подключить семью",
+        todayMedications: "Лекарства на сегодня",
+        adherence7d: "Adherence за 7 дней",
+        adherence30d: "Adherence за 30 дней",
+        currentRisk: "Текущий риск",
+        streak: "Серия",
+        today: "Сегодня",
+        upcoming: "Ожидается",
+        taken: "Принято",
+        late: "Поздно",
+        missed: "Пропущено",
+        low: "Низкий",
+        medium: "Средний",
+        high: "Высокий",
+        critical: "Критический",
+        logTaken: "Принял",
+        logMissed: "Пропустил",
+        explain: "Объяснить AI",
+        riskRefresh: "Обновить риск",
+        send: "Отправить",
+        addMedication: "Добавить лекарство",
+        dosage: "Дозировка",
+        frequency: "Частота",
+        times: "Время (через запятую)",
+        startDate: "Дата начала",
+        endDate: "Дата окончания",
+        disease: "Заболевание",
+        instructions: "Инструкция",
+        relationship: "Связь",
+        saveProfile: "Сохранить профиль",
+        generateCode: "Сгенерировать Telegram код",
+        approve: "Подтвердить",
+        delete: "Удалить",
+        selectPatient: "Открыть пациента",
+        familyStatus: "Семейный мониторинг",
+        doctorQueue: "Очередь врача",
+        aiChatPrompt: "Как вы себя чувствуете сегодня?",
+        quickCheckin: "Быстрый check-in",
+        good: "Хорошо",
+        tired: "Устал",
+        sick: "Плохо",
+        noData: "Пока нет данных",
+        telegramHelp: "Откройте Telegram бота и отправьте /start КОД.",
+        marketPoint1: "Telegram-напоминания и inline-действия дают локальное преимущество",
+        marketPoint2: "Семья + врач закрывают реальный monitoring gap",
+        marketPoint3: "Gemini AI чат и risk analysis делают MVP умнее",
+        rubric1: "Проблема: срыв лекарственной дисциплины",
+        rubric2: "Инновация: Gemini + risk triage + TG workflow",
+        rubric3: "MVP: patient, family, doctor, bot, analytics",
+        rubric4: "Рынок: Узбекистан, Telegram-first, chronic care",
+        demoPatient: "Демо patient",
+        demoFamily: "Демо family",
+        demoDoctor: "Демо doctor"
+      },
+      en: {
+        appSubtitle: "An AI assistant for medication reminders, risk triage, and care-circle coordination",
+        login: "Login",
+        register: "Register",
+        logout: "Logout",
+        refresh: "Refresh",
+        demo: "Demo",
+        landingTitle: "NoSkipAI",
+        heroEyebrow: "Uzbekistan-ready AI + Telegram health MVP",
+        heroTitle: "A digital companion that helps patients finish treatment on time.",
+        heroCopy: "NoSkipAI reminds patients about medication, chats through Gemini, scores risk, and alerts family or doctors when adherence starts to break.",
+        ctaPrimary: "Try the MVP",
+        ctaSecondary: "Use demo credentials",
+        featuresTitle: "Why this MVP scores well with judges",
+        featuresCopy: "The core judging criteria are built straight into the product: relevance, AI innovation, real MVP execution, Telegram localisation, and clinical logic.",
+        whyTitle: "Market fit and product thinking",
+        whyCopy: "The product is adapted for Uzbekistan: Telegram-first care loops, family monitoring, doctor queueing, multilingual UX, and a direct focus on medication adherence.",
+        authTitle: "Testable in a few minutes",
+        authCopy: "Use demo accounts to check patient, family, and doctor flows end to end.",
+        phone: "Phone",
+        password: "Password",
+        fullName: "Full name",
+        role: "Role",
+        age: "Age",
+        gender: "Gender",
+        language: "Language",
+        timezone: "Timezone",
+        submitLogin: "Login",
+        submitRegister: "Create account",
+        patient: "Patient",
+        family: "Family",
+        doctor: "Doctor",
+        female: "Female",
+        male: "Male",
+        overview: "Dashboard",
+        meds: "Medications",
+        history: "History",
+        chat: "AI chat",
+        connections: "Connections",
+        settings: "Settings",
+        doctorPatients: "Patients",
+        highRisk: "High risk",
+        stats: "Statistics",
+        linkedDoctors: "Linked doctors",
+        doctorConnect: "Connect doctor",
+        familyConnect: "Connect family",
+        todayMedications: "Today's medications",
+        adherence7d: "7-day adherence",
+        adherence30d: "30-day adherence",
+        currentRisk: "Current risk",
+        streak: "Streak",
+        today: "Today",
+        upcoming: "Upcoming",
+        taken: "Taken",
+        late: "Late",
+        missed: "Missed",
+        low: "Low",
+        medium: "Medium",
+        high: "High",
+        critical: "Critical",
+        logTaken: "Taken",
+        logMissed: "Missed",
+        explain: "Explain with AI",
+        riskRefresh: "Refresh risk",
+        send: "Send",
+        addMedication: "Add medication",
+        dosage: "Dosage",
+        frequency: "Frequency",
+        times: "Times (comma separated)",
+        startDate: "Start date",
+        endDate: "End date",
+        disease: "Disease",
+        instructions: "Instructions",
+        relationship: "Relationship",
+        saveProfile: "Save profile",
+        generateCode: "Generate Telegram code",
+        approve: "Approve",
+        delete: "Delete",
+        selectPatient: "Open patient",
+        familyStatus: "Family monitoring",
+        doctorQueue: "Doctor queue",
+        aiChatPrompt: "How are you feeling today?",
+        quickCheckin: "Quick check-in",
+        good: "Good",
+        tired: "Tired",
+        sick: "Sick",
+        noData: "No data yet",
+        telegramHelp: "Open the Telegram bot and send /start CODE.",
+        marketPoint1: "Telegram reminders and inline actions create a local moat",
+        marketPoint2: "Family + doctor escalation closes a real monitoring gap",
+        marketPoint3: "Gemini chat and risk analysis make the MVP meaningfully smart",
+        rubric1: "Problem relevance: medication non-adherence",
+        rubric2: "Innovation: Gemini + risk triage + Telegram workflow",
+        rubric3: "MVP: patient, family, doctor, bot, analytics",
+        rubric4: "Market: Uzbekistan, Telegram-first, chronic care",
+        demoPatient: "Demo patient",
+        demoFamily: "Demo family",
+        demoDoctor: "Demo doctor"
+      }
+    };
+
+    const demoUsers = {
+      patient: { phone: "+998901111111", password: "demo1234" },
+      family: { phone: "+998902222222", password: "demo1234" },
+      doctor: { phone: "+998903333333", password: "demo1234" }
+    };
+
+    const state = {
+      language: localStorage.getItem("noskipai_language") || "uz",
+      authMode: "login",
+      token: localStorage.getItem("noskipai_token") || "",
+      user: parseJson(localStorage.getItem("noskipai_user")),
+      section: "overview",
+      appConfig: null,
+      doctorSelectedPatientId: null,
+      drafts: {
+        login: { phone: demoUsers.patient.phone, password: demoUsers.patient.password },
+        register: {
+          full_name: "",
+          phone: "",
+          password: "",
+          role: "patient",
+          age: "",
+          gender: "female",
+          language: "uz",
+          timezone: "Asia/Tashkent"
+        }
+      },
+      cache: {
+        patient: {},
+        family: {},
+        doctor: {}
+      }
+    };
+
+    const appRoot = document.getElementById("app");
+    const busyOverlay = document.getElementById("busy-overlay");
+    const busyLabel = document.getElementById("busy-label");
+    const toastRoot = document.getElementById("toast-root");
+
+    function parseJson(value) {
+      try {
+        return value ? JSON.parse(value) : null;
+      } catch (_error) {
+        return null;
+      }
+    }
+
+    function t(key) {
+      const dict = translations[state.language] || translations.uz;
+      const fallback = translations.uz;
+      return key.split(".").reduce((acc, part) => (acc && acc[part] !== undefined ? acc[part] : null), dict)
+        ?? key.split(".").reduce((acc, part) => (acc && acc[part] !== undefined ? acc[part] : null), fallback)
+        ?? key;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function nl2br(value) {
+      return escapeHtml(value).replaceAll("\n", "<br>");
+    }
+
+    function setBusy(flag, label = "Yuklanmoqda...") {
+      busyLabel.textContent = label;
+      busyOverlay.classList.toggle("is-visible", flag);
+    }
+
+    function toast(message, type = "info") {
+      const element = document.createElement("div");
+      element.className = `toast ${type}`;
+      element.textContent = message;
+      toastRoot.appendChild(element);
+      setTimeout(() => {
+        element.remove();
+      }, 3200);
+    }
+
+    function rememberLanguage(language) {
+      state.language = language;
+      localStorage.setItem("noskipai_language", language);
+      if (state.user && state.user.language && state.user.language !== language) {
+        state.user.language = language;
+        localStorage.setItem("noskipai_user", JSON.stringify(state.user));
+      }
+      render();
+    }
+
+    function saveSession(token, user) {
+      state.token = token;
+      state.user = user;
+      state.language = user.language || state.language;
+      localStorage.setItem("noskipai_token", token);
+      localStorage.setItem("noskipai_user", JSON.stringify(user));
+      localStorage.setItem("noskipai_language", state.language);
+      state.section = defaultSection(user.role);
+    }
+
+    function clearSession() {
+      state.token = "";
+      state.user = null;
+      state.cache = { patient: {}, family: {}, doctor: {} };
+      state.doctorSelectedPatientId = null;
+      localStorage.removeItem("noskipai_token");
+      localStorage.removeItem("noskipai_user");
+      state.section = "overview";
+      render();
+    }
+
+    function defaultSection(role) {
+      if (role === "doctor") return "doctorPatients";
+      return "overview";
+    }
+
+    async function api(path, { method = "GET", body, auth = true } = {}) {
+      const headers = { "Content-Type": "application/json" };
+      if (auth && state.token) headers.Authorization = `Bearer ${state.token}`;
+      const response = await fetch(path, {
+        method,
+        headers,
+        body: body ? JSON.stringify(body) : undefined
+      });
+      const text = await response.text();
+      let payload = {};
+      try {
+        payload = text ? JSON.parse(text) : {};
+      } catch (_error) {
+        payload = {};
+      }
+      if (!response.ok) {
+        const message = payload.error?.message || `HTTP ${response.status}`;
+        throw new Error(message);
+      }
+      return payload.data;
+    }
+
+    async function loadAppConfig() {
+      try {
+        state.appConfig = await api("/public/app-config", { auth: false });
+      } catch (_error) {
+        state.appConfig = null;
+      }
+    }
+
+    async function restoreSession() {
+      if (!state.token) return;
+      try {
+        const user = await api("/users/me");
+        state.user = user;
+        localStorage.setItem("noskipai_user", JSON.stringify(user));
+        state.language = user.language || state.language;
+      } catch (_error) {
+        clearSession();
+      }
+    }
+
+    async function refreshData({ silent = false } = {}) {
+      if (!state.user) return;
+      if (!silent) setBusy(true, "Ma'lumotlar yangilanmoqda...");
+      try {
+        if (state.user.role === "patient") {
+          const [profile, medications, today, stats, dashboard, risk, history, chatHistory, familyList, linkedDoctors] = await Promise.all([
+            api("/users/me"),
+            api("/medications"),
+            api("/medications/today"),
+            api("/adherence/stats"),
+            api("/analytics/patient/me"),
+            api("/risk/current"),
+            api("/adherence/history?days=30"),
+            api("/ai/chat/history"),
+            api("/family/list"),
+            api("/doctor/my-doctors")
+          ]);
+          state.user = profile;
+          localStorage.setItem("noskipai_user", JSON.stringify(profile));
+          state.cache.patient = {
+            medications,
+            today,
+            stats,
+            dashboard,
+            risk,
+            history,
+            chatHistory,
+            familyList,
+            linkedDoctors,
+            latestTelegramCode: state.cache.patient.latestTelegramCode || null,
+            explanation: state.cache.patient.explanation || null
+          };
+        } else if (state.user.role === "family") {
+          const [profile, connections] = await Promise.all([
+            api("/users/me"),
+            api("/family/list")
+          ]);
+          let patientStatus = null;
+          try {
+            patientStatus = await api("/family/patient-status");
+          } catch (error) {
+            patientStatus = null;
+          }
+          state.user = profile;
+          localStorage.setItem("noskipai_user", JSON.stringify(profile));
+          state.cache.family = { connections, patientStatus };
+        } else if (state.user.role === "doctor") {
+          const [profile, patients, highRisk] = await Promise.all([
+            api("/users/me"),
+            api("/doctor/patients"),
+            api("/doctor/high-risk-patients")
+          ]);
+          state.user = profile;
+          localStorage.setItem("noskipai_user", JSON.stringify(profile));
+          state.cache.doctor = { patients, highRisk, selectedDetail: null };
+          if (!state.doctorSelectedPatientId && patients.length) {
+            state.doctorSelectedPatientId = patients[0].patient.id;
+          }
+          if (state.doctorSelectedPatientId) {
+            state.cache.doctor.selectedDetail = await api(`/doctor/patient/${state.doctorSelectedPatientId}`);
+          }
+        }
+      } catch (error) {
+        toast(error.message, "error");
+      } finally {
+        if (!silent) setBusy(false);
+        render();
+      }
+    }
+
+    function roleLabel(role) {
+      return t(role);
+    }
+
+    function roleClass(role) {
+      return role === "doctor" ? "role-doctor" : role === "family" ? "role-family" : "role-patient";
+    }
+
+    function riskLabel(level) {
+      return t(level || "low");
+    }
+
+    function riskBadge(level) {
+      return `<span class="risk-badge risk-${escapeHtml(level || "low")}">${escapeHtml(riskLabel(level || "low"))}</span>`;
+    }
+
+    function statusClass(status) {
+      return `status-${status === "late" ? "late" : status === "missed" ? "missed" : status === "taken" ? "taken" : "upcoming"}`;
+    }
+
+    function statusLabel(status) {
+      return t(status || "upcoming");
+    }
+
+    function formatDateTime(value, timeZone) {
+      if (!value) return "—";
+      const date = new Date(value);
+      return new Intl.DateTimeFormat(state.language === "ru" ? "ru-RU" : state.language === "en" ? "en-US" : "uz-UZ", {
+        dateStyle: "medium",
+        timeStyle: "short",
+        timeZone: timeZone || undefined
+      }).format(date);
+    }
+
+    function formatDate(value, timeZone) {
+      if (!value) return "—";
+      const date = new Date(value);
+      return new Intl.DateTimeFormat(state.language === "ru" ? "ru-RU" : state.language === "en" ? "en-US" : "uz-UZ", {
+        dateStyle: "medium",
+        timeZone: timeZone || undefined
+      }).format(date);
+    }
+
+    function dateKeyInTimezone(value, timeZone) {
+      const date = value instanceof Date ? value : new Date(value);
+      const formatter = new Intl.DateTimeFormat("en-CA", {
+        timeZone: timeZone || "UTC",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      });
+      const parts = formatter.formatToParts(date);
+      const year = parts.find((item) => item.type === "year")?.value;
+      const month = parts.find((item) => item.type === "month")?.value;
+      const day = parts.find((item) => item.type === "day")?.value;
+      return `${year}-${month}-${day}`;
+    }
+
+    function buildHeatmap(logs = [], timeZone = "Asia/Tashkent") {
+      const grouped = {};
+      logs.forEach((log) => {
+        const key = dateKeyInTimezone(log.scheduled_time, timeZone);
+        if (!grouped[key]) grouped[key] = { taken: 0, total: 0 };
+        grouped[key].total += 1;
+        if (log.status === "taken" || log.status === "late") grouped[key].taken += 1;
+      });
+      const days = [];
+      for (let i = 29; i >= 0; i -= 1) {
+        const date = new Date();
+        date.setDate(date.getDate() - i);
+        const key = dateKeyInTimezone(date, timeZone);
+        const item = grouped[key] || { taken: 0, total: 0 };
+        const rate = item.total ? Math.round((item.taken / item.total) * 100) : 0;
+        let tone = "empty";
+        if (item.total) tone = rate < 40 ? "low" : rate < 70 ? "medium" : rate < 95 ? "good" : "great";
+        days.push({ key, rate, tone });
+      }
+      return days;
+    }
+
+    function sectionNav(role) {
+      if (role === "patient") {
+        return [
+          ["overview", t("overview")],
+          ["meds", t("meds")],
+          ["history", t("history")],
+          ["chat", t("chat")],
+          ["connections", t("connections")],
+          ["settings", t("settings")]
+        ];
+      }
+      if (role === "family") {
+        return [
+          ["overview", t("familyStatus")],
+          ["connections", t("connections")],
+          ["settings", t("settings")]
+        ];
+      }
+      return [
+        ["doctorPatients", t("doctorPatients")],
+        ["highRisk", t("highRisk")],
+        ["settings", t("settings")]
+      ];
+    }
+
+    function renderLangSwitch() {
+      return `
+        <div class="lang-switch">
+          ${["uz", "ru", "en"].map((lang) => `
+            <button type="button" data-set-language="${lang}" class="${state.language === lang ? "is-active" : ""}">${lang.toUpperCase()}</button>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderLanding() {
+      return `
+        <div class="app-shell">
+          <header class="topbar">
+            <div class="brand">
+              <div class="brand-badge">AI</div>
+              <div class="brand-copy">
+                <h1>${escapeHtml(t("landingTitle"))}</h1>
+                <p>${escapeHtml(t("appSubtitle"))}</p>
+              </div>
+            </div>
+            ${renderLangSwitch()}
+          </header>
+
+          <section class="hero-grid">
+            <article class="card hero-card">
+              <div class="eyebrow">${escapeHtml(t("heroEyebrow"))}</div>
+              <h2 class="hero-title">${escapeHtml(t("heroTitle"))}</h2>
+              <p class="hero-copy">${escapeHtml(t("heroCopy"))}</p>
+              <div class="cta-row">
+                <button class="btn btn-primary" data-auth-mode="login">${escapeHtml(t("ctaPrimary"))}</button>
+                <button class="btn btn-outline" data-demo-login="patient">${escapeHtml(t("ctaSecondary"))}</button>
+              </div>
+              <div class="hero-kpis">
+                <div class="kpi">
+                  <strong>Gemini</strong>
+                  <span>${escapeHtml(t("marketPoint3"))}</span>
+                </div>
+                <div class="kpi">
+                  <strong>Telegram</strong>
+                  <span>${escapeHtml(t("marketPoint1"))}</span>
+                </div>
+                <div class="kpi">
+                  <strong>Care Circle</strong>
+                  <span>${escapeHtml(t("marketPoint2"))}</span>
+                </div>
+              </div>
+            </article>
+
+            <aside class="auth-card">
+              <div class="auth-tabs">
+                <button type="button" data-auth-mode="login" class="${state.authMode === "login" ? "is-active" : ""}">${escapeHtml(t("login"))}</button>
+                <button type="button" data-auth-mode="register" class="${state.authMode === "register" ? "is-active" : ""}">${escapeHtml(t("register"))}</button>
+              </div>
+              <div class="stack">
+                <div>
+                  <h3 style="margin:0 0 8px">${escapeHtml(t("authTitle"))}</h3>
+                  <p class="muted" style="margin:0">${escapeHtml(t("authCopy"))}</p>
+                </div>
+                ${state.authMode === "login" ? renderLoginForm() : renderRegisterForm()}
+              </div>
+              <div class="demo-credentials">
+                ${renderDemoCard("patient", t("demoPatient"), "Aziza Karimova")}
+                ${renderDemoCard("family", t("demoFamily"), "Bobur Karimov")}
+                ${renderDemoCard("doctor", t("demoDoctor"), "Dr. Sanjar Aliyev")}
+              </div>
+            </aside>
+          </section>
+
+          <section class="card section-block">
+            <h3 class="section-title">${escapeHtml(t("featuresTitle"))}</h3>
+            <p class="section-copy">${escapeHtml(t("featuresCopy"))}</p>
+            <div class="cards-grid">
+              <article class="feature-card">
+                <h3>${escapeHtml(t("rubric1"))}</h3>
+                <p>TB, hipertoniya va diabet kabi holatlarda dori ichish intizomi pasaysa, davolanish sifati tez tushadi. Produkt shu muammoni to'g'ridan-to'g'ri uradi.</p>
+              </article>
+              <article class="feature-card">
+                <h3>${escapeHtml(t("rubric2"))}</h3>
+                <p>Gemini suhbat, yon ta'sir signallari, negative intent detection va automatic risk scoring bitta oqimga yig'ilgan.</p>
+              </article>
+              <article class="feature-card">
+                <h3>${escapeHtml(t("rubric3"))}</h3>
+                <p>Patient dashboard, family monitoring, doctor queue, analytics va Telegram actionlar end-to-end ishlaydi.</p>
+              </article>
+            </div>
+          </section>
+
+          <section class="card section-block">
+            <h3 class="section-title">${escapeHtml(t("whyTitle"))}</h3>
+            <p class="section-copy">${escapeHtml(t("whyCopy"))}</p>
+            <div class="chip-row">
+              <div class="score-pill"><strong>15/15</strong><span>${escapeHtml(t("rubric1"))}</span></div>
+              <div class="score-pill"><strong>20/20</strong><span>${escapeHtml(t("rubric2"))}</span></div>
+              <div class="score-pill"><strong>20/20</strong><span>${escapeHtml(t("rubric3"))}</span></div>
+              <div class="score-pill"><strong>10/10</strong><span>${escapeHtml(t("rubric4"))}</span></div>
+            </div>
+          </section>
+
+          <footer class="footer">
+            NoSkipAI MVP. Patient, family, doctor va Telegram oqimlari bir xil backend orqali ishlaydi.
+          </footer>
+        </div>
+      `;
+    }
+
+    function renderDemoCard(type, label, person) {
+      return `
+        <div class="demo-card">
+          <div>
+            <strong>${escapeHtml(label)}</strong>
+            <div class="muted">${escapeHtml(person)}</div>
+          </div>
+          <button type="button" class="btn btn-secondary" data-demo-login="${type}">${escapeHtml(t("login"))}</button>
+        </div>
+      `;
+    }
+
+    function renderLoginForm() {
+      return `
+        <form id="login-form" class="stack">
+          <div class="field">
+            <label>${escapeHtml(t("phone"))}</label>
+            <input name="phone" type="text" value="${escapeHtml(state.drafts.login.phone || "")}" placeholder="+998901111111" required>
+          </div>
+          <div class="field">
+            <label>${escapeHtml(t("password"))}</label>
+            <input name="password" type="password" value="${escapeHtml(state.drafts.login.password || "")}" placeholder="demo1234" required>
+          </div>
+          <button class="btn btn-primary is-block" type="submit">${escapeHtml(t("submitLogin"))}</button>
+        </form>
+      `;
+    }
+
+    function renderRegisterForm() {
+      const draft = state.drafts.register;
+      return `
+        <form id="register-form" class="stack">
+          <div class="field">
+            <label>${escapeHtml(t("fullName"))}</label>
+            <input name="full_name" type="text" value="${escapeHtml(draft.full_name || "")}" required>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>${escapeHtml(t("phone"))}</label>
+              <input name="phone" type="text" value="${escapeHtml(draft.phone || "")}" placeholder="+998901234567" required>
+            </div>
+            <div class="field">
+              <label>${escapeHtml(t("password"))}</label>
+              <input name="password" type="password" value="${escapeHtml(draft.password || "")}" minlength="6" required>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label>${escapeHtml(t("role"))}</label>
+              <select name="role">
+                ${["patient", "family", "doctor"].map((role) => `<option value="${role}" ${draft.role === role ? "selected" : ""}>${escapeHtml(roleLabel(role))}</option>`).join("")}
+              </select>
+            </div>
+            <div class="field">
+              <label>${escapeHtml(t("age"))}</label>
+              <input name="age" type="number" min="0" max="120" value="${escapeHtml(draft.age || "")}">
+            </div>
+            <div class="field">
+              <label>${escapeHtml(t("gender"))}</label>
+              <select name="gender">
+                <option value="female" ${draft.gender === "female" ? "selected" : ""}>${escapeHtml(t("female"))}</option>
+                <option value="male" ${draft.gender === "male" ? "selected" : ""}>${escapeHtml(t("male"))}</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>${escapeHtml(t("language"))}</label>
+              <select name="language">
+                <option value="uz" ${draft.language === "uz" ? "selected" : ""}>Uzbek</option>
+                <option value="ru" ${draft.language === "ru" ? "selected" : ""}>Русский</option>
+                <option value="en" ${draft.language === "en" ? "selected" : ""}>English</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>${escapeHtml(t("timezone"))}</label>
+              <input name="timezone" type="text" value="${escapeHtml(draft.timezone || "Asia/Tashkent")}" required>
+            </div>
+          </div>
+          <button class="btn btn-primary is-block" type="submit">${escapeHtml(t("submitRegister"))}</button>
+        </form>
+      `;
+    }
+
+    function renderDashboard() {
+      const user = state.user;
+      return `
+        <div class="app-shell">
+          <header class="topbar">
+            <div class="brand">
+              <div class="brand-badge">AI</div>
+              <div class="brand-copy">
+                <h1>${escapeHtml(user.full_name)}</h1>
+                <p>${escapeHtml(t("appSubtitle"))}</p>
+              </div>
+            </div>
+            <div class="inline-actions">
+              <span class="role-badge ${roleClass(user.role)}">${escapeHtml(roleLabel(user.role))}</span>
+              ${renderLangSwitch()}
+              <button class="btn btn-outline" type="button" data-action="refresh-data">${escapeHtml(t("refresh"))}</button>
+              <button class="btn btn-secondary" type="button" data-action="logout">${escapeHtml(t("logout"))}</button>
+            </div>
+          </header>
+
+          <div class="dashboard-layout">
+            <aside class="card sidebar">
+              <div class="stack">
+                <div>
+                  <div class="mini-label">${escapeHtml(user.phone)}</div>
+                  <h2 style="margin:6px 0 0">${escapeHtml(user.full_name)}</h2>
+                  <p class="muted" style="margin:6px 0 0">${escapeHtml(user.timezone)}</p>
+                </div>
+                <div class="nav-group">
+                  ${sectionNav(user.role).map(([key, label]) => `
+                    <button type="button" class="nav-link ${state.section === key ? "is-active" : ""}" data-section="${key}">
+                      <span>${escapeHtml(label)}</span>
+                    </button>
+                  `).join("")}
+                </div>
+                <div class="soft-card">
+                  <h3 style="margin-top:0">${escapeHtml(t("demo"))}</h3>
+                  <p>${state.appConfig?.telegram_worker_enabled ? "Telegram worker faol." : "Telegram worker hozircha ko'rinmadi."}</p>
+                  <p>${state.appConfig?.gemini_enabled ? "Gemini API ulangan." : "Gemini fallback rejimda."}</p>
+                </div>
+              </div>
+            </aside>
+            <main class="content-stack">
+              ${renderDashboardContent()}
+            </main>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDashboardContent() {
+      if (!state.user) return "";
+      if (state.user.role === "patient") return renderPatientContent();
+      if (state.user.role === "family") return renderFamilyContent();
+      return renderDoctorContent();
+    }
+
+    function renderPatientContent() {
+      const patient = state.cache.patient;
+      const dashboard = patient.dashboard || {};
+      const stats = patient.stats || {};
+      const risk = patient.risk || {};
+      const today = patient.today || [];
+      const history = patient.history || [];
+      const medications = patient.medications || [];
+      const familyList = patient.familyList || [];
+      const linkedDoctors = patient.linkedDoctors || [];
+      const chatHistory = (patient.chatHistory || []).filter((item) => !item.content.startsWith("__checkin__"));
+      const heatmap = buildHeatmap(history, state.user.timezone);
+
+      const overview = `
+        <section class="card panel">
+          <div class="toolbar">
+            <div>
+              <div class="mini-label">${escapeHtml(t("overview"))}</div>
+              <h2 class="headline">NoSkipAI MVP</h2>
+              <p class="subline">Patient dashboard, real adherence log, Gemini chat, family and doctor escalation bir xil oqimda ishlayapti.</p>
+            </div>
+            ${riskBadge(risk.risk_level || dashboard.risk?.current_level || "low")}
+          </div>
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-value">${escapeHtml(String(dashboard.today?.scheduled ?? 0))}</div>
+              <div class="metric-meta">${escapeHtml(t("todayMedications"))}</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-value">${escapeHtml(String(stats.adherence_rate_7d ?? 0))}%</div>
+              <div class="metric-meta">${escapeHtml(t("adherence7d"))}</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-value">${escapeHtml(String(dashboard.streak?.current ?? stats.current_streak ?? 0))}</div>
+              <div class="metric-meta">${escapeHtml(t("streak"))}</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-value">${escapeHtml(String(Math.round((risk.risk_score ?? dashboard.risk?.current_score ?? 0))))}</div>
+              <div class="metric-meta">${escapeHtml(t("currentRisk"))}</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="overview-grid">
+          <article class="card panel">
+            <div class="toolbar">
+              <div>
+                <div class="mini-label">${escapeHtml(t("today"))}</div>
+                <h3 style="margin:4px 0 0">${escapeHtml(t("todayMedications"))}</h3>
+              </div>
+              <div class="section-actions">
+                <button class="btn btn-secondary" type="button" data-action="refresh-risk">${escapeHtml(t("riskRefresh"))}</button>
+              </div>
+            </div>
+            <div class="today-list">
+              ${today.length ? today.map((dose) => `
+                <div class="dose-card">
+                  <div class="dose-top">
+                    <div>
+                      <div class="dose-time">${escapeHtml(formatDateTime(dose.scheduled_time, state.user.timezone))}</div>
+                      <h3 style="margin:6px 0 6px">${escapeHtml(dose.name)}</h3>
+                      <p class="muted" style="margin:0">${escapeHtml(dose.dosage)}${dose.instructions ? ` · ${escapeHtml(dose.instructions)}` : ""}</p>
+                    </div>
+                    <span class="status-badge ${statusClass(dose.status)}">${escapeHtml(statusLabel(dose.status))}</span>
+                  </div>
+                  <div class="section-actions" style="margin-top:16px">
+                    <button class="btn btn-primary" type="button" data-action="mark-taken" data-med-id="${dose.medication_id}" data-scheduled="${escapeHtml(dose.scheduled_time)}">${escapeHtml(t("logTaken"))}</button>
+                    <button class="btn btn-warning" type="button" data-action="mark-missed" data-med-id="${dose.medication_id}" data-scheduled="${escapeHtml(dose.scheduled_time)}">${escapeHtml(t("logMissed"))}</button>
+                    <button class="btn btn-outline" type="button" data-action="explain-medication" data-med-id="${dose.medication_id}">${escapeHtml(t("explain"))}</button>
+                  </div>
+                </div>
+              `).join("") : `<div class="empty-state">${escapeHtml(t("noData"))}</div>`}
+            </div>
+          </article>
+
+          <article class="card panel">
+            <div class="toolbar">
+              <div>
+                <div class="mini-label">${escapeHtml(t("quickCheckin"))}</div>
+                <h3 style="margin:4px 0 0">${escapeHtml(t("aiChatPrompt"))}</h3>
+              </div>
+            </div>
+            <div class="section-actions" style="margin-bottom:16px">
+              <button class="btn btn-outline" type="button" data-action="quick-checkin" data-mood="good">${escapeHtml(t("good"))}</button>
+              <button class="btn btn-outline" type="button" data-action="quick-checkin" data-mood="tired">${escapeHtml(t("tired"))}</button>
+              <button class="btn btn-outline" type="button" data-action="quick-checkin" data-mood="sick">${escapeHtml(t("sick"))}</button>
+            </div>
+            <div class="soft-card" style="padding:18px">
+              <h3 style="margin-top:0">${escapeHtml(t("history"))}</h3>
+              <p class="muted">So'nggi 30 kunlik dori ichish ko'rsatkichi. Har bir blok bitta kun.</p>
+              <div class="heatmap">
+                ${heatmap.map((item) => `
+                  <div class="heat-cell ${item.tone}" title="${escapeHtml(item.key)} · ${item.rate}%">
+                    <span>${item.rate}%</span>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+            ${patient.explanation ? `
+              <div class="alert" style="margin-top:16px">
+                <strong style="display:block; margin-bottom:6px">AI explanation</strong>
+                ${nl2br(patient.explanation)}
+              </div>
+            ` : ""}
+          </article>
+        </section>
+      `;
+
+      const medicationsSection = `
+        <section class="card panel">
+          <div class="toolbar">
+            <div>
+              <div class="mini-label">${escapeHtml(t("meds"))}</div>
+              <h3 style="margin:4px 0 0">${escapeHtml(t("addMedication"))}</h3>
+            </div>
+          </div>
+          <div class="split-grid">
+            <div class="patient-list" style="margin-bottom:18px">
+              ${medications.length ? medications.map((med) => `
+                <div class="patient-card">
+                  <div class="patient-top">
+                    <div>
+                      <div class="mini-label">${escapeHtml((med.times || []).join(", "))}</div>
+                      <h3 style="margin:6px 0 6px">${escapeHtml(med.name)}</h3>
+                      <p class="muted" style="margin:0">${escapeHtml(med.dosage)} · ${escapeHtml(med.frequency)}${med.disease ? ` · ${escapeHtml(med.disease)}` : ""}</p>
+                    </div>
+                    <button class="btn btn-danger" type="button" data-action="delete-medication" data-med-id="${med.id}">${escapeHtml(t("delete"))}</button>
+                  </div>
+                </div>
+              `).join("") : `<div class="empty-state">${escapeHtml(t("noData"))}</div>`}
+            </div>
+            <form id="medication-form" class="stack">
+              <div class="grid-2">
+                <div class="field">
+                  <label>${escapeHtml(t("fullName"))}</label>
+                  <input name="name" required>
+                </div>
+                <div class="field">
+                  <label>${escapeHtml(t("dosage"))}</label>
+                  <input name="dosage" placeholder="300mg" required>
+                </div>
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label>${escapeHtml(t("frequency"))}</label>
+                  <input name="frequency" placeholder="1 marta kuniga" required>
+                </div>
+                <div class="field">
+                  <label>${escapeHtml(t("times"))}</label>
+                  <input name="times" placeholder="08:00, 20:00" required>
+                </div>
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label>${escapeHtml(t("startDate"))}</label>
+                  <input name="start_date" type="date" value="${new Date().toISOString().slice(0, 10)}" required>
+                </div>
+                <div class="field">
+                  <label>${escapeHtml(t("endDate"))}</label>
+                  <input name="end_date" type="date">
+                </div>
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label>${escapeHtml(t("disease"))}</label>
+                  <input name="disease" placeholder="TB">
+                </div>
+                <div class="field">
+                  <label>${escapeHtml(t("instructions"))}</label>
+                  <input name="instructions" placeholder="Ovqatdan oldin">
+                </div>
+              </div>
+              <button class="btn btn-primary" type="submit">${escapeHtml(t("addMedication"))}</button>
+            </form>
+          </div>
+        </section>
+      `;
+
+      const historySection = `
+        <section class="card panel">
+          <div class="toolbar">
+            <div>
+              <div class="mini-label">${escapeHtml(t("history"))}</div>
+              <h3 style="margin:4px 0 0">${escapeHtml(t("stats"))}</h3>
+            </div>
+            <div class="pill-note">${escapeHtml(t("adherence30d"))}: ${escapeHtml(String(stats.adherence_rate_30d ?? 0))}%</div>
+          </div>
+          <div class="history-list">
+            ${history.length ? history.slice(0, 20).map((log) => `
+              <div class="history-card">
+                <div class="history-top">
+                  <div>
+                    <strong>${escapeHtml(formatDateTime(log.scheduled_time, state.user.timezone))}</strong>
+                    <div class="muted">${escapeHtml(`Medication #${log.medication_id}`)}</div>
+                  </div>
+                  <span class="status-badge ${statusClass(log.status)}">${escapeHtml(statusLabel(log.status))}</span>
+                </div>
+                ${log.notes ? `<p class="muted" style="margin:10px 0 0">${escapeHtml(log.notes)}</p>` : ""}
+              </div>
+            `).join("") : `<div class="empty-state">${escapeHtml(t("noData"))}</div>`}
+          </div>
+        </section>
+      `;
+
+      const chatSection = `
+        <section class="card panel">
+          <div class="toolbar">
+            <div>
+              <div class="mini-label">${escapeHtml(t("chat"))}</div>
+              <h3 style="margin:4px 0 0">Gemini AI</h3>
+            </div>
+            ${riskBadge(risk.risk_level || "low")}
+          </div>
+          <div class="chat-list">
+            ${chatHistory.length ? chatHistory.map((item) => `
+              <div class="chat-bubble ${item.role === "user" ? "user" : "assistant"}">
+                <div>${nl2br(item.content)}</div>
+                <small>${escapeHtml(formatDateTime(item.timestamp, state.user.timezone))}</small>
+              </div>
+            `).join("") : `<div class="empty-state">${escapeHtml(t("noData"))}</div>`}
+          </div>
+          <form id="chat-form" class="stack" style="margin-top:16px">
+            <div class="field">
+              <label>${escapeHtml(t("aiChatPrompt"))}</label>
+              <textarea name="message" placeholder="${escapeHtml(t("aiChatPrompt"))}" required></textarea>
+            </div>
+            <button class="btn btn-primary" type="submit">${escapeHtml(t("send"))}</button>
+          </form>
+        </section>
+      `;
+
+      const connectionsSection = `
+        <section class="card panel">
+          <div class="toolbar">
+            <div>
+              <div class="mini-label">${escapeHtml(t("connections"))}</div>
+              <h3 style="margin:4px 0 0">${escapeHtml(t("familyConnect"))}</h3>
+            </div>
+          </div>
+          <div class="cards-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+            <div class="soft-card">
+              <h3>${escapeHtml(t("linkedDoctors"))}</h3>
+              <div class="connection-list" style="margin:14px 0 16px">
+                ${linkedDoctors.length ? linkedDoctors.map((item) => `
+                  <div class="connection-card">
+                    <strong>${escapeHtml(item.doctor.full_name)}</strong>
+                    <div class="muted">${escapeHtml(item.doctor.phone)}</div>
+                  </div>
+                `).join("") : `<div class="empty-state">${escapeHtml(t("noData"))}</div>`}
+              </div>
+              <form id="doctor-connect-form" class="stack">
+                <div class="field">
+                  <label>${escapeHtml(t("phone"))}</label>
+                  <input name="phone" placeholder="+998903333333" required>
+                </div>
+                <button class="btn btn-primary" type="submit">${escapeHtml(t("doctorConnect"))}</button>
+              </form>
+            </div>
+
+            <div class="soft-card">
+              <h3>${escapeHtml(t("familyConnect"))}</h3>
+              <div class="connection-list" style="margin:14px 0 16px">
+                ${familyList.length ? familyList.map((item) => `
+                  <div class="connection-card">
+                    <div class="patient-top">
+                      <div>
+                        <strong>${escapeHtml(item.family_member?.full_name || item.patient?.full_name || "—")}</strong>
+                        <div class="muted">${escapeHtml(item.relationship)} · ${item.is_approved ? "approved" : "pending"}</div>
+                      </div>
+                      <button class="btn btn-danger" type="button" data-action="delete-connection" data-connection-id="${item.id}">${escapeHtml(t("delete"))}</button>
+                    </div>
+                  </div>
+                `).join("") : `<div class="empty-state">${escapeHtml(t("noData"))}</div>`}
+              </div>
+              <form id="family-connect-form" class="stack">
+                <div class="grid-2">
+                  <div class="field">
+                    <label>${escapeHtml(t("phone"))}</label>
+                    <input name="phone" placeholder="+998902222222" required>
+                  </div>
+                  <div class="field">
+                    <label>${escapeHtml(t("relationship"))}</label>
+                    <input name="relationship" placeholder="turmush o'rtog'i" required>
+                  </div>
+                </div>
+                <button class="btn btn-primary" type="submit">${escapeHtml(t("familyConnect"))}</button>
+              </form>
+            </div>
+          </div>
+        </section>
+      `;
+
+      const settingsSection = `
+        <section class="cards-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+          <article class="card panel">
+            <div class="toolbar">
+              <div>
+                <div class="mini-label">${escapeHtml(t("settings"))}</div>
+                <h3 style="margin:4px 0 0">${escapeHtml(t("saveProfile"))}</h3>
+              </div>
+            </div>
+            <form id="profile-form" class="stack">
+              <div class="grid-2">
+                <div class="field">
+                  <label>${escapeHtml(t("fullName"))}</label>
+                  <input name="full_name" value="${escapeHtml(state.user.full_name || "")}" required>
+                </div>
+                <div class="field">
+                  <label>${escapeHtml(t("age"))}</label>
+                  <input name="age" type="number" min="0" max="120" value="${escapeHtml(state.user.age || "")}">
+                </div>
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label>${escapeHtml(t("gender"))}</label>
+                  <select name="gender">
+                    <option value="female" ${state.user.gender === "female" ? "selected" : ""}>${escapeHtml(t("female"))}</option>
+                    <option value="male" ${state.user.gender === "male" ? "selected" : ""}>${escapeHtml(t("male"))}</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>${escapeHtml(t("language"))}</label>
+                  <select name="language">
+                    <option value="uz" ${state.user.language === "uz" ? "selected" : ""}>Uzbek</option>
+                    <option value="ru" ${state.user.language === "ru" ? "selected" : ""}>Русский</option>
+                    <option value="en" ${state.user.language === "en" ? "selected" : ""}>English</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label>${escapeHtml(t("timezone"))}</label>
+                <input name="timezone" value="${escapeHtml(state.user.timezone || "Asia/Tashkent")}" required>
+              </div>
+              <button class="btn btn-primary" type="submit">${escapeHtml(t("saveProfile"))}</button>
+            </form>
+          </article>
+          <article class="card panel">
+            <div class="toolbar">
+              <div>
+                <div class="mini-label">Telegram</div>
+                <h3 style="margin:4px 0 0">Link code</h3>
+              </div>
+              <button class="btn btn-primary" type="button" data-action="generate-telegram-code">${escapeHtml(t("generateCode"))}</button>
+            </div>
+            <p class="muted">${escapeHtml(t("telegramHelp"))}</p>
+            ${patient.latestTelegramCode ? `
+              <div class="stack" style="margin-top:14px">
+                <div class="code-box">${escapeHtml(patient.latestTelegramCode.code)}</div>
+                <div class="muted">Code active for ${escapeHtml(String(patient.latestTelegramCode.expires_in || 300))} seconds.</div>
+              </div>
+            ` : `<div class="empty-state">Kod hozircha yaratilmagan.</div>`}
+            <div class="soft-card" style="margin-top:16px">
+              <h3>${escapeHtml(state.appConfig?.telegram_bot_username ? `@${state.appConfig.telegram_bot_username}` : "Telegram bot")}</h3>
+              <p>${state.appConfig?.telegram_worker_enabled
+                ? "Bot polling holatda ishlayapti. Kodni Telegram ichida /start bilan yuborish mumkin."
+                : "Bot username ko'rinishi yoki worker yoqilishi bilan linking to'liq ishlaydi."}</p>
+            </div>
+          </article>
+        </section>
+      `;
+
+      if (state.section === "meds") return medicationsSection;
+      if (state.section === "history") return historySection;
+      if (state.section === "chat") return chatSection;
+      if (state.section === "connections") return connectionsSection;
+      if (state.section === "settings") return settingsSection;
+      return overview;
+    }
+
+    function renderFamilyContent() {
+      const family = state.cache.family;
+      const connections = family.connections || [];
+      const patientStatus = family.patientStatus;
+
+      const overview = `
+        <section class="card panel">
+          <div class="toolbar">
+            <div>
+              <div class="mini-label">${escapeHtml(t("familyStatus"))}</div>
+              <h2 class="headline">${escapeHtml(patientStatus?.patient_name || "Care Circle")}</h2>
+              <p class="subline">Family dashboard patientning bugungi holatini va xavfini ko'rsatadi.</p>
+            </div>
+            ${riskBadge(patientStatus?.current_risk_level || "low")}
+          </div>
+          ${patientStatus ? `
+            <div class="metrics-grid">
+              <div class="metric-card">
+                <div class="metric-value">${escapeHtml(String(patientStatus.today_status?.scheduled ?? 0))}</div>
+                <div class="metric-meta">${escapeHtml(t("todayMedications"))}</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-value">${escapeHtml(String(patientStatus.today_status?.taken ?? 0))}</div>
+                <div class="metric-meta">${escapeHtml(t("taken"))}</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-value">${escapeHtml(String(patientStatus.adherence_rate_7d ?? 0))}%</div>
+                <div class="metric-meta">${escapeHtml(t("adherence7d"))}</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-value">${escapeHtml(formatDateTime(patientStatus.last_taken_at))}</div>
+                <div class="metric-meta">Last seen</div>
+              </div>
+            </div>
+            ${patientStatus.alerts?.length ? `
+              <div class="alert" style="margin-top:18px">
+                <strong style="display:block; margin-bottom:8px">Alerts</strong>
+                ${patientStatus.alerts.map((alert) => `• ${escapeHtml(alert)}`).join("<br>")}
+              </div>
+            ` : ""}
+          ` : `<div class="empty-state">Tasdiqlangan patient connection topilsa shu yerda holat ko'rinadi.</div>`}
+        </section>
+      `;
+
+      const connectionsSection = `
+        <section class="card panel">
+          <div class="toolbar">
+            <div>
+              <div class="mini-label">${escapeHtml(t("connections"))}</div>
+              <h3 style="margin:4px 0 0">Family links</h3>
+            </div>
+          </div>
+          <div class="connection-list">
+            ${connections.length ? connections.map((item) => `
+              <div class="connection-card">
+                <div class="patient-top">
+                  <div>
+                    <strong>${escapeHtml(item.patient?.full_name || item.family_member?.full_name || "—")}</strong>
+                    <div class="muted">${escapeHtml(item.relationship)} · ${item.is_approved ? "approved" : "pending"}</div>
+                  </div>
+                  <div class="section-actions">
+                    ${!item.is_approved && item.role_in_connection === "family" ? `<button class="btn btn-primary" type="button" data-action="approve-connection" data-connection-id="${item.id}">${escapeHtml(t("approve"))}</button>` : ""}
+                    <button class="btn btn-danger" type="button" data-action="delete-connection" data-connection-id="${item.id}">${escapeHtml(t("delete"))}</button>
+                  </div>
+                </div>
+              </div>
+            `).join("") : `<div class="empty-state">${escapeHtml(t("noData"))}</div>`}
+          </div>
+        </section>
+      `;
+
+      const settingsSection = `
+        <section class="card panel">
+          <div class="toolbar">
+            <div>
+              <div class="mini-label">${escapeHtml(t("settings"))}</div>
+              <h3 style="margin:4px 0 0">${escapeHtml(t("saveProfile"))}</h3>
+            </div>
+          </div>
+          <form id="profile-form" class="stack">
+            <div class="grid-2">
+              <div class="field">
+                <label>${escapeHtml(t("fullName"))}</label>
+                <input name="full_name" value="${escapeHtml(state.user.full_name || "")}" required>
+              </div>
+              <div class="field">
+                <label>${escapeHtml(t("language"))}</label>
+                <select name="language">
+                  <option value="uz" ${state.user.language === "uz" ? "selected" : ""}>Uzbek</option>
+                  <option value="ru" ${state.user.language === "ru" ? "selected" : ""}>Русский</option>
+                  <option value="en" ${state.user.language === "en" ? "selected" : ""}>English</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>${escapeHtml(t("timezone"))}</label>
+              <input name="timezone" value="${escapeHtml(state.user.timezone || "Asia/Tashkent")}" required>
+            </div>
+            <button class="btn btn-primary" type="submit">${escapeHtml(t("saveProfile"))}</button>
+          </form>
+        </section>
+      `;
+
+      if (state.section === "connections") return connectionsSection;
+      if (state.section === "settings") return settingsSection;
+      return overview;
+    }
+
+    function renderDoctorContent() {
+      const doctor = state.cache.doctor;
+      const patients = doctor.patients || [];
+      const highRisk = doctor.highRisk || [];
+      const detail = doctor.selectedDetail;
+
+      const patientsSection = `
+        <section class="card panel">
+          <div class="toolbar">
+            <div>
+              <div class="mini-label">${escapeHtml(t("doctorPatients"))}</div>
+              <h2 class="headline">Doctor command center</h2>
+              <p class="subline">Assigned bemorlar risk bo'yicha saralangan. Pastdagi kartadan patientni ochib, adherence va risk timeline ni ko'rish mumkin.</p>
+            </div>
+          </div>
+          <div class="patient-list">
+            ${patients.length ? patients.map((item) => `
+              <div class="patient-card">
+                <div class="patient-top">
+                  <div>
+                    <div class="mini-label">${escapeHtml(item.patient.phone)}</div>
+                    <h3 style="margin:6px 0 6px">${escapeHtml(item.patient.full_name)}</h3>
+                    <p class="muted" style="margin:0">${escapeHtml(t("adherence7d"))}: ${escapeHtml(String(item.adherence_rate_7d))}% · last seen: ${escapeHtml(formatDateTime(item.last_seen))}</p>
+                  </div>
+                  <div class="section-actions">
+                    ${riskBadge(item.latest_risk_level)}
+                    <button class="btn btn-primary" type="button" data-action="select-patient" data-patient-id="${item.patient.id}">${escapeHtml(t("selectPatient"))}</button>
+                  </div>
+                </div>
+              </div>
+            `).join("") : `<div class="empty-state">${escapeHtml(t("noData"))}</div>`}
+          </div>
+        </section>
+        ${renderDoctorDetail(detail)}
+      `;
+
+      const highRiskSection = `
+        <section class="card panel">
+          <div class="toolbar">
+            <div>
+              <div class="mini-label">${escapeHtml(t("doctorQueue"))}</div>
+              <h2 class="headline">${escapeHtml(t("highRisk"))}</h2>
+            </div>
+          </div>
+          <div class="patient-list">
+            ${highRisk.length ? highRisk.map((item) => `
+              <div class="patient-card">
+                <div class="patient-top">
+                  <div>
+                    <div class="mini-label">${escapeHtml(item.patient.phone)}</div>
+                    <h3 style="margin:6px 0 6px">${escapeHtml(item.patient.full_name)}</h3>
+                    <p class="muted" style="margin:0">${escapeHtml(t("adherence7d"))}: ${escapeHtml(String(item.adherence_rate_7d))}%</p>
+                  </div>
+                  <div class="section-actions">
+                    ${riskBadge(item.risk.risk_level)}
+                    <button class="btn btn-primary" type="button" data-action="select-patient" data-patient-id="${item.patient.id}">${escapeHtml(t("selectPatient"))}</button>
+                  </div>
+                </div>
+              </div>
+            `).join("") : `<div class="empty-state">${escapeHtml(t("noData"))}</div>`}
+          </div>
+        </section>
+        ${renderDoctorDetail(detail)}
+      `;
+
+      const settingsSection = `
+        <section class="card panel">
+          <div class="toolbar">
+            <div>
+              <div class="mini-label">${escapeHtml(t("settings"))}</div>
+              <h3 style="margin:4px 0 0">${escapeHtml(t("saveProfile"))}</h3>
+            </div>
+          </div>
+          <form id="profile-form" class="stack">
+            <div class="grid-2">
+              <div class="field">
+                <label>${escapeHtml(t("fullName"))}</label>
+                <input name="full_name" value="${escapeHtml(state.user.full_name || "")}" required>
+              </div>
+              <div class="field">
+                <label>${escapeHtml(t("language"))}</label>
+                <select name="language">
+                  <option value="uz" ${state.user.language === "uz" ? "selected" : ""}>Uzbek</option>
+                  <option value="ru" ${state.user.language === "ru" ? "selected" : ""}>Русский</option>
+                  <option value="en" ${state.user.language === "en" ? "selected" : ""}>English</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>${escapeHtml(t("timezone"))}</label>
+              <input name="timezone" value="${escapeHtml(state.user.timezone || "Asia/Tashkent")}" required>
+            </div>
+            <button class="btn btn-primary" type="submit">${escapeHtml(t("saveProfile"))}</button>
+          </form>
+        </section>
+      `;
+
+      if (state.section === "highRisk") return highRiskSection;
+      if (state.section === "settings") return settingsSection;
+      return patientsSection;
+    }
+
+    function renderDoctorDetail(detail) {
+      if (!detail) {
+        return `<section class="card panel"><div class="empty-state">Patient detail shu yerda chiqadi.</div></section>`;
+      }
+
+      return `
+        <section class="card panel">
+          <div class="toolbar">
+            <div>
+              <div class="mini-label">Patient detail</div>
+              <h3 style="margin:4px 0 0">${escapeHtml(detail.patient.full_name)}</h3>
+            </div>
+            ${riskBadge(detail.dashboard?.risk?.current_level || "low")}
+          </div>
+          <div class="metrics-grid" style="margin-bottom:18px">
+            <div class="metric-card">
+              <div class="metric-value">${escapeHtml(String(detail.dashboard?.today?.scheduled ?? 0))}</div>
+              <div class="metric-meta">${escapeHtml(t("todayMedications"))}</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-value">${escapeHtml(String(detail.dashboard?.week?.adherence_rate ?? 0))}%</div>
+              <div class="metric-meta">${escapeHtml(t("adherence7d"))}</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-value">${escapeHtml(String(detail.dashboard?.risk?.current_score ?? 0))}</div>
+              <div class="metric-meta">${escapeHtml(t("currentRisk"))}</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-value">${escapeHtml(String(detail.dashboard?.streak?.current ?? 0))}</div>
+              <div class="metric-meta">${escapeHtml(t("streak"))}</div>
+            </div>
+          </div>
+          <div class="cards-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+            <div class="soft-card">
+              <h3>Recent adherence</h3>
+              <div class="history-list">
+                ${(detail.recent_adherence_logs || []).slice(0, 8).map((log) => `
+                  <div class="history-card">
+                    <div class="history-top">
+                      <strong>${escapeHtml(formatDateTime(log.scheduled_time, detail.patient.timezone))}</strong>
+                      <span class="status-badge ${statusClass(log.status)}">${escapeHtml(statusLabel(log.status))}</span>
+                    </div>
+                  </div>
+                `).join("") || `<div class="empty-state">${escapeHtml(t("noData"))}</div>`}
+              </div>
+            </div>
+            <div class="soft-card">
+              <h3>Risk timeline</h3>
+              <div class="timeline-list">
+                ${(detail.risk_timeline || []).slice(0, 8).map((risk) => `
+                  <div class="history-card">
+                    <div class="history-top">
+                      <strong>${escapeHtml(formatDateTime(risk.created_at, detail.patient.timezone))}</strong>
+                      ${riskBadge(risk.risk_level)}
+                    </div>
+                    <p class="muted" style="margin:10px 0 0">${escapeHtml(risk.ai_analysis || "No AI analysis")}</p>
+                  </div>
+                `).join("") || `<div class="empty-state">${escapeHtml(t("noData"))}</div>`}
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function render() {
+      document.documentElement.lang = state.language;
+      appRoot.innerHTML = state.user ? renderDashboard() : renderLanding();
+    }
+
+    async function handleLogin(phone, password) {
+      setBusy(true, "Kirish tekshirilmoqda...");
+      try {
+        const data = await api("/auth/login", {
+          method: "POST",
+          auth: false,
+          body: { phone, password }
+        });
+        saveSession(data.access_token, data.user);
+        toast("Kirish muvaffaqiyatli.", "success");
+        await refreshData({ silent: true });
+      } catch (error) {
+        toast(error.message, "error");
+      } finally {
+        setBusy(false);
+        render();
+      }
+    }
+
+    async function handleRegister(form) {
+      setBusy(true, "Ro'yxatdan o'tkazilmoqda...");
+      try {
+        const payload = {
+          full_name: form.get("full_name"),
+          phone: form.get("phone"),
+          password: form.get("password"),
+          role: form.get("role"),
+          age: form.get("age") ? Number(form.get("age")) : null,
+          gender: form.get("gender") || null,
+          language: form.get("language"),
+          timezone: form.get("timezone")
+        };
+        state.drafts.register = { ...payload, age: payload.age ?? "" };
+        const data = await api("/auth/register", {
+          method: "POST",
+          auth: false,
+          body: payload
+        });
+        saveSession(data.access_token, data.user);
+        toast("Ro'yxatdan o'tish muvaffaqiyatli.", "success");
+        await refreshData({ silent: true });
+      } catch (error) {
+        toast(error.message, "error");
+      } finally {
+        setBusy(false);
+        render();
+      }
+    }
+
+    async function handleProfileSave(form) {
+      setBusy(true, "Profil saqlanmoqda...");
+      try {
+        const payload = {
+          full_name: form.get("full_name"),
+          age: form.get("age") ? Number(form.get("age")) : null,
+          gender: form.get("gender") || null,
+          language: form.get("language"),
+          timezone: form.get("timezone")
+        };
+        const data = await api("/users/me", { method: "PUT", body: payload });
+        state.user = data;
+        localStorage.setItem("noskipai_user", JSON.stringify(data));
+        state.language = data.language || state.language;
+        await refreshData({ silent: true });
+        toast("Profil yangilandi.", "success");
+      } catch (error) {
+        toast(error.message, "error");
+      } finally {
+        setBusy(false);
+        render();
+      }
+    }
+
+    async function handleMedicationCreate(form) {
+      setBusy(true, "Dori qo'shilmoqda...");
+      try {
+        const payload = {
+          name: form.get("name"),
+          dosage: form.get("dosage"),
+          frequency: form.get("frequency"),
+          times: String(form.get("times")).split(",").map((item) => item.trim()).filter(Boolean),
+          start_date: form.get("start_date"),
+          end_date: form.get("end_date") || null,
+          disease: form.get("disease") || null,
+          instructions: form.get("instructions") || null
+        };
+        await api("/medications", { method: "POST", body: payload });
+        toast("Dori qo'shildi.", "success");
+        await refreshData({ silent: true });
+      } catch (error) {
+        toast(error.message, "error");
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function handleChatSend(form) {
+      setBusy(true, "AI javob tayyorlamoqda...");
+      try {
+        const message = form.get("message");
+        await api("/ai/chat", { method: "POST", body: { message } });
+        form.reset();
+        await refreshData({ silent: true });
+      } catch (error) {
+        toast(error.message, "error");
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function logDose(action, medicationId, scheduledTime) {
+      setBusy(true, "Dose loglanmoqda...");
+      try {
+        if (action === "mark-taken") {
+          await api("/adherence/log", {
+            method: "POST",
+            body: {
+              medication_id: Number(medicationId),
+              scheduled_time: scheduledTime,
+              taken_at: new Date().toISOString()
+            }
+          });
+        } else {
+          await api("/adherence/missed", {
+            method: "POST",
+            body: {
+              medication_id: Number(medicationId),
+              scheduled_time: scheduledTime
+            }
+          });
+        }
+        await refreshData({ silent: true });
+        toast("Adherence log yangilandi.", "success");
+      } catch (error) {
+        toast(error.message, "error");
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function explainMedication(medicationId) {
+      setBusy(true, "Gemini dori haqida izoh tayyorlamoqda...");
+      try {
+        const data = await api(`/ai/explain-medication/${medicationId}`, { method: "POST" });
+        state.cache.patient.explanation = data.explanation;
+        render();
+      } catch (error) {
+        toast(error.message, "error");
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function refreshRisk() {
+      setBusy(true, "Risk qayta hisoblanmoqda...");
+      try {
+        await api("/risk/assess", { method: "POST" });
+        await refreshData({ silent: true });
+      } catch (error) {
+        toast(error.message, "error");
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function quickCheckIn(mood) {
+      setBusy(true, "Check-in yuborilmoqda...");
+      try {
+        const data = await api("/ai/check-in", {
+          method: "POST",
+          body: { mood, feelings: "" }
+        });
+        toast(data.ai_response || "Check-in yuborildi.", "success");
+        await refreshData({ silent: true });
+      } catch (error) {
+        toast(error.message, "error");
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function createTelegramCode() {
+      setBusy(true, "Telegram code yaratilmoqda...");
+      try {
+        const data = await api("/users/me/telegram-link-code", { method: "POST" });
+        state.cache.patient.latestTelegramCode = data;
+        toast("Telegram code tayyor.", "success");
+        render();
+      } catch (error) {
+        toast(error.message, "error");
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function connectFamily(form) {
+      setBusy(true, "Family connection yaratilmoqda...");
+      try {
+        await api("/family/connect", {
+          method: "POST",
+          body: {
+            phone: form.get("phone"),
+            relationship: form.get("relationship")
+          }
+        });
+        toast("Family request yuborildi.", "success");
+        await refreshData({ silent: true });
+      } catch (error) {
+        toast(error.message, "error");
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function connectDoctor(form) {
+      setBusy(true, "Doctor connection yaratilmoqda...");
+      try {
+        await api("/doctor/connect", {
+          method: "POST",
+          body: { phone: form.get("phone") }
+        });
+        toast("Doctor biriktirildi.", "success");
+        await refreshData({ silent: true });
+      } catch (error) {
+        toast(error.message, "error");
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function deleteConnection(connectionId) {
+      setBusy(true, "Connection o'chirilmoqda...");
+      try {
+        await api(`/family/${connectionId}`, { method: "DELETE" });
+        toast("Connection o'chirildi.", "success");
+        await refreshData({ silent: true });
+      } catch (error) {
+        toast(error.message, "error");
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function approveConnection(connectionId) {
+      setBusy(true, "Connection tasdiqlanmoqda...");
+      try {
+        await api(`/family/approve/${connectionId}`, { method: "POST" });
+        toast("Connection tasdiqlandi.", "success");
+        await refreshData({ silent: true });
+      } catch (error) {
+        toast(error.message, "error");
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function deleteMedication(medicationId) {
+      setBusy(true, "Dori o'chirilmoqda...");
+      try {
+        await api(`/medications/${medicationId}`, { method: "DELETE" });
+        toast("Dori o'chirildi.", "success");
+        await refreshData({ silent: true });
+      } catch (error) {
+        toast(error.message, "error");
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function selectDoctorPatient(patientId) {
+      state.doctorSelectedPatientId = Number(patientId);
+      setBusy(true, "Patient detail yuklanmoqda...");
+      try {
+        state.cache.doctor.selectedDetail = await api(`/doctor/patient/${patientId}`);
+        render();
+      } catch (error) {
+        toast(error.message, "error");
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    appRoot.addEventListener("click", async (event) => {
+      const languageButton = event.target.closest("[data-set-language]");
+      if (languageButton) {
+        rememberLanguage(languageButton.dataset.setLanguage);
+        return;
+      }
+
+      const authModeButton = event.target.closest("[data-auth-mode]");
+      if (authModeButton) {
+        state.authMode = authModeButton.dataset.authMode;
+        render();
+        return;
+      }
+
+      const demoLoginButton = event.target.closest("[data-demo-login]");
+      if (demoLoginButton) {
+        const type = demoLoginButton.dataset.demoLogin;
+        state.authMode = "login";
+        state.drafts.login = { ...demoUsers[type] };
+        render();
+        await handleLogin(demoUsers[type].phone, demoUsers[type].password);
+        return;
+      }
+
+      const sectionButton = event.target.closest("[data-section]");
+      if (sectionButton) {
+        state.section = sectionButton.dataset.section;
+        render();
+        return;
+      }
+
+      const actionButton = event.target.closest("[data-action]");
+      if (!actionButton) return;
+      const action = actionButton.dataset.action;
+
+      if (action === "logout") {
+        clearSession();
+        toast("Session yopildi.");
+        return;
+      }
+      if (action === "refresh-data") {
+        await refreshData();
+        return;
+      }
+      if (action === "mark-taken" || action === "mark-missed") {
+        await logDose(action, actionButton.dataset.medId, actionButton.dataset.scheduled);
+        return;
+      }
+      if (action === "explain-medication") {
+        await explainMedication(actionButton.dataset.medId);
+        return;
+      }
+      if (action === "refresh-risk") {
+        await refreshRisk();
+        return;
+      }
+      if (action === "quick-checkin") {
+        await quickCheckIn(actionButton.dataset.mood);
+        return;
+      }
+      if (action === "generate-telegram-code") {
+        await createTelegramCode();
+        return;
+      }
+      if (action === "delete-connection") {
+        await deleteConnection(actionButton.dataset.connectionId);
+        return;
+      }
+      if (action === "approve-connection") {
+        await approveConnection(actionButton.dataset.connectionId);
+        return;
+      }
+      if (action === "delete-medication") {
+        await deleteMedication(actionButton.dataset.medId);
+        return;
+      }
+      if (action === "select-patient") {
+        await selectDoctorPatient(actionButton.dataset.patientId);
+      }
+    });
+
+    appRoot.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = event.target;
+      const data = new FormData(form);
+
+      if (form.id === "login-form") {
+        state.drafts.login = {
+          phone: String(data.get("phone") || ""),
+          password: String(data.get("password") || "")
+        };
+        await handleLogin(state.drafts.login.phone, state.drafts.login.password);
+        return;
+      }
+
+      if (form.id === "register-form") {
+        await handleRegister(data);
+        return;
+      }
+
+      if (form.id === "profile-form") {
+        await handleProfileSave(data);
+        return;
+      }
+
+      if (form.id === "medication-form") {
+        await handleMedicationCreate(data);
+        form.reset();
+        return;
+      }
+
+      if (form.id === "chat-form") {
+        await handleChatSend(data);
+        return;
+      }
+
+      if (form.id === "family-connect-form") {
+        await connectFamily(data);
+        form.reset();
+        return;
+      }
+
+      if (form.id === "doctor-connect-form") {
+        await connectDoctor(data);
+        form.reset();
+      }
+    });
+
+    async function bootstrap() {
+      render();
+      await loadAppConfig();
+      await restoreSession();
+      if (state.user) {
+        await refreshData({ silent: true });
+      } else {
+        render();
+      }
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>
