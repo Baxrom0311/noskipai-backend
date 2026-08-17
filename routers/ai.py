@@ -84,6 +84,7 @@ def chat(payload: ChatRequest, db: DbSession, current_user=Depends(require_role(
 @router.post("/chat-image")
 def chat_image(payload: ChatImageRequest, db: DbSession, current_user=Depends(require_role("patient"))):
     """Analyze a prescription/medicine image inside AI chat and return official-data cards."""
+    ai_chat_limiter.check(current_user.id)
     image_bytes = _decode_image_payload(payload.image_base64)
     llm = get_llm_service()
     prescription = llm.read_prescription_image(
@@ -159,6 +160,7 @@ def daily_check_in(payload: CheckInRequest, db: DbSession, current_user=Depends(
 @router.post("/voice-chat")
 def voice_chat(payload: VoiceChatRequest, db: DbSession, current_user=Depends(require_role("patient"))):
     """Transcribe a voice message and run it through the same AI chat support pipeline."""
+    ai_chat_limiter.check(current_user.id)
     audio_bytes = _decode_audio_payload(payload.audio_base64)
     voice = get_voice_service()
     transcript = voice.transcribe(audio_bytes, mime_type=payload.mime_type, language=current_user.language)
@@ -255,6 +257,7 @@ def verify_medication_photo(
     current_user=Depends(require_role("patient")),
 ):
     """Verify a patient medication photo using Gemini Vision when available."""
+    ai_chat_limiter.check(current_user.id)
     medication = None
     if payload.medication_id is not None:
         medication = db.scalar(
@@ -282,6 +285,7 @@ def verify_medication_photo(
 @router.post("/read-prescription")
 def read_prescription(payload: ImageAnalysisRequest, current_user=Depends(require_role("patient"))):
     """Read a prescription/photo and return medication suggestions."""
+    ai_chat_limiter.check(current_user.id)
     image_bytes = _decode_image_payload(payload.image_base64)
     llm = get_llm_service()
     return {

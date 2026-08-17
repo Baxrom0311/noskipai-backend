@@ -79,40 +79,44 @@ class ReminderService:
                 ).all()
             )
             for patient in patients:
-                doses = get_window_doses(db, patient, 2, now)
-                for dose in doses:
-                    if dose["status"] != "upcoming":
-                        continue
-                    if not (now - timedelta(seconds=60) <= dose["scheduled_time"] <= now + timedelta(seconds=60)):
-                        continue
-                    if self._has_schedule_notification(
-                        db,
-                        patient.id,
-                        "medication_reminder_initial",
-                        schedule_key(dose["medication"].id, dose["scheduled_time"]),
-                    ):
-                        continue
-                    await self.telegram_service.send_reminder(
-                        patient.telegram_id,
-                        patient.full_name,
-                        patient.language,
-                        dose["medication"].id,
-                        dose["medication"].name,
-                        dose["medication"].dosage,
-                        dose["medication"].instructions,
-                        dose["scheduled_time"],
-                        stage="initial",
-                    )
-                    self._create_notification(
-                        db,
-                        patient.id,
-                        "medication_reminder_initial",
-                        f"{dose['medication'].name} uchun eslatma yuborildi",
-                        {"schedule_key": schedule_key(dose["medication"].id, dose["scheduled_time"])},
-                        channel="telegram",
-                        mark_processed=True,
-                    )
-            db.commit()
+                try:
+                    doses = get_window_doses(db, patient, 2, now)
+                    for dose in doses:
+                        if dose["status"] != "upcoming":
+                            continue
+                        if not (now - timedelta(seconds=60) <= dose["scheduled_time"] <= now + timedelta(seconds=60)):
+                            continue
+                        if self._has_schedule_notification(
+                            db,
+                            patient.id,
+                            "medication_reminder_initial",
+                            schedule_key(dose["medication"].id, dose["scheduled_time"]),
+                        ):
+                            continue
+                        await self.telegram_service.send_reminder(
+                            patient.telegram_id,
+                            patient.full_name,
+                            patient.language,
+                            dose["medication"].id,
+                            dose["medication"].name,
+                            dose["medication"].dosage,
+                            dose["medication"].instructions,
+                            dose["scheduled_time"],
+                            stage="initial",
+                        )
+                        self._create_notification(
+                            db,
+                            patient.id,
+                            "medication_reminder_initial",
+                            f"{dose['medication'].name} uchun eslatma yuborildi",
+                            {"schedule_key": schedule_key(dose["medication"].id, dose["scheduled_time"])},
+                            channel="telegram",
+                            mark_processed=True,
+                        )
+                        db.commit()
+                except Exception:
+                    db.rollback()
+                    logger.warning("Failed to send due reminder for patient_id=%s", patient.id, exc_info=True)
         finally:
             db.close()
 
@@ -129,40 +133,44 @@ class ReminderService:
                 ).all()
             )
             for patient in patients:
-                doses = get_window_doses(db, patient, 2, now)
-                for dose in doses:
-                    if dose["status"] != "upcoming":
-                        continue
-                    if dose["scheduled_time"] > now - timedelta(minutes=30):
-                        continue
-                    if self._has_schedule_notification(
-                        db,
-                        patient.id,
-                        "medication_reminder_followup",
-                        schedule_key(dose["medication"].id, dose["scheduled_time"]),
-                    ):
-                        continue
-                    await self.telegram_service.send_reminder(
-                        patient.telegram_id,
-                        patient.full_name,
-                        patient.language,
-                        dose["medication"].id,
-                        dose["medication"].name,
-                        dose["medication"].dosage,
-                        dose["medication"].instructions,
-                        dose["scheduled_time"],
-                        stage="followup",
-                    )
-                    self._create_notification(
-                        db,
-                        patient.id,
-                        "medication_reminder_followup",
-                        f"{dose['medication'].name} uchun qayta eslatma yuborildi",
-                        {"schedule_key": schedule_key(dose["medication"].id, dose["scheduled_time"])},
-                        channel="telegram",
-                        mark_processed=True,
-                    )
-            db.commit()
+                try:
+                    doses = get_window_doses(db, patient, 2, now)
+                    for dose in doses:
+                        if dose["status"] != "upcoming":
+                            continue
+                        if dose["scheduled_time"] > now - timedelta(minutes=30):
+                            continue
+                        if self._has_schedule_notification(
+                            db,
+                            patient.id,
+                            "medication_reminder_followup",
+                            schedule_key(dose["medication"].id, dose["scheduled_time"]),
+                        ):
+                            continue
+                        await self.telegram_service.send_reminder(
+                            patient.telegram_id,
+                            patient.full_name,
+                            patient.language,
+                            dose["medication"].id,
+                            dose["medication"].name,
+                            dose["medication"].dosage,
+                            dose["medication"].instructions,
+                            dose["scheduled_time"],
+                            stage="followup",
+                        )
+                        self._create_notification(
+                            db,
+                            patient.id,
+                            "medication_reminder_followup",
+                            f"{dose['medication'].name} uchun qayta eslatma yuborildi",
+                            {"schedule_key": schedule_key(dose["medication"].id, dose["scheduled_time"])},
+                            channel="telegram",
+                            mark_processed=True,
+                        )
+                        db.commit()
+                except Exception:
+                    db.rollback()
+                    logger.warning("Failed to send follow-up reminder for patient_id=%s", patient.id, exc_info=True)
         finally:
             db.close()
 
@@ -172,39 +180,43 @@ class ReminderService:
             now = utc_now()
             patients = list(db.scalars(select(User).where(User.role == "patient")).all())
             for patient in patients:
-                doses = get_window_doses(db, patient, 2, now)
-                for dose in doses:
-                    if dose["status"] != "upcoming":
-                        continue
-                    if dose["scheduled_time"] > now - timedelta(minutes=60):
-                        continue
-                    upsert_adherence_log(
-                        db,
-                        patient_id=patient.id,
-                        medication_id=dose["medication"].id,
-                        scheduled_time=dose["scheduled_time"],
-                        taken_at=None,
-                        status="missed",
-                        delay_minutes=0,
-                        notes="auto_missed_by_scheduler",
-                    )
-                    local_time = ensure_utc(dose["scheduled_time"]).astimezone(get_user_timezone(patient.timezone)).strftime("%H:%M")
-                    if patient.privacy_mode:
-                        family_message = f"{patient.full_name} {local_time} dagi kunlik rejasini hali bajarmadi."
-                    else:
-                        family_message = f"{patient.full_name} {local_time} dagi {dose['medication'].name} dozasini o'tkazib yubordi."
-                    await self._alert_family_members(db, patient.id, family_message, dose["medication"].id, dose["scheduled_time"])
-                    if get_consecutive_missed(db, patient.id) >= 3:
-                        doctor_message = (
-                            f"{patient.full_name} ketma-ket 3+ doza missed qilmoqda. "
-                            f"Oxirgi missed: {local_time}, {dose['medication'].name}."
+                try:
+                    doses = get_window_doses(db, patient, 2, now)
+                    for dose in doses:
+                        if dose["status"] != "upcoming":
+                            continue
+                        if dose["scheduled_time"] > now - timedelta(minutes=60):
+                            continue
+                        upsert_adherence_log(
+                            db,
+                            patient_id=patient.id,
+                            medication_id=dose["medication"].id,
+                            scheduled_time=dose["scheduled_time"],
+                            taken_at=None,
+                            status="missed",
+                            delay_minutes=0,
+                            notes="auto_missed_by_scheduler",
                         )
-                        await self._alert_doctors(db, patient.id, doctor_message, dose["medication"].id, dose["scheduled_time"])
-                    try:
-                        assess_patient_risk(db, patient.id)
-                    except Exception:
-                        logger.exception("Risk assessment failed after auto-miss", extra={"patient_id": patient.id})
-            db.commit()
+                        local_time = ensure_utc(dose["scheduled_time"]).astimezone(get_user_timezone(patient.timezone)).strftime("%H:%M")
+                        if patient.privacy_mode:
+                            family_message = f"{patient.full_name} {local_time} dagi kunlik rejasini hali bajarmadi."
+                        else:
+                            family_message = f"{patient.full_name} {local_time} dagi {dose['medication'].name} dozasini o'tkazib yubordi."
+                        await self._alert_family_members(db, patient.id, family_message, dose["medication"].id, dose["scheduled_time"])
+                        if get_consecutive_missed(db, patient.id) >= 3:
+                            doctor_message = (
+                                f"{patient.full_name} ketma-ket 3+ doza missed qilmoqda. "
+                                f"Oxirgi missed: {local_time}, {dose['medication'].name}."
+                            )
+                            await self._alert_doctors(db, patient.id, doctor_message, dose["medication"].id, dose["scheduled_time"])
+                        try:
+                            assess_patient_risk(db, patient.id)
+                        except Exception:
+                            logger.exception("Risk assessment failed after auto-miss", extra={"patient_id": patient.id})
+                    db.commit()
+                except Exception:
+                    db.rollback()
+                    logger.warning("Failed to auto-mark-missed for patient_id=%s", patient.id, exc_info=True)
         finally:
             db.close()
 

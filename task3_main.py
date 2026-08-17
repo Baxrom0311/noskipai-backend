@@ -18,6 +18,13 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(application: FastAPI):
     Base.metadata.create_all(bind=engine)
+    if settings.run_embedded_telegram_worker:
+        logger.warning(
+            "RUN_EMBEDDED_TELEGRAM_WORKER=true but task3_main.py is running as a standalone "
+            "Telegram worker too. Do NOT run task3_main.py alongside main.py's embedded worker "
+            "at the same time -- there is no cross-process lock, so both will poll Telegram "
+            "simultaneously and cause duplicate reminders / duplicate auto-missed marks."
+        )
     application.state.telegram_service = None
     application.state.reminder_service = None
     if settings.telegram_bot_token and settings.telegram_bot_token != "your-token-here":
@@ -45,7 +52,7 @@ async def lifespan(application: FastAPI):
 app = FastAPI(title="NoSkipAI Telegram Service", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=settings.allowed_origins_list,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

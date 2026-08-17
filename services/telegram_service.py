@@ -10,7 +10,7 @@ from telegram.ext import Application, CallbackQueryHandler, CommandHandler, Cont
 
 from config import get_settings
 from database import SessionLocal
-from models import FamilyConnection, User
+from models import FamilyConnection, Medication, User
 from services.adherence_service import ensure_utc, get_user_timezone, get_window_doses, summarize_doses, upsert_adherence_log, utc_now
 from services.analytics_service import get_patient_dashboard
 from services.chat_support_service import process_patient_chat
@@ -428,12 +428,30 @@ class TelegramService:
             return {"transcript": transcript, "reply": reply, "audio": audio_reply[0] if audio_reply else None}
         finally:
             db.close()
+    @staticmethod
+    def _medication_belongs_to_user(db, user: User, medication_id: int) -> bool:
+        """Ensure the medication referenced by a Telegram callback actually belongs
+        to the requesting user before any adherence write happens. Telegram
+        callback_data is unsigned and can be forged by a modified client, so we
+        never trust medication_id alone."""
+        medication = db.get(Medication, medication_id)
+        if medication is None or medication.patient_id != user.id:
+            logger.warning(
+                "Rejected Telegram callback for medication_id=%s: does not belong to user_id=%s",
+                medication_id,
+                user.id,
+            )
+            return False
+        return True
+
     def _mark_taken(self, telegram_id: str, medication_id: int, scheduled_time: datetime) -> str:
         db = SessionLocal()
         try:
             user = db.query(User).filter(User.telegram_id == telegram_id).one_or_none()
             if user is None:
                 return "Avval akkauntni bog'lang."
+            if not self._medication_belongs_to_user(db, user, medication_id):
+                return "Bu dori sizga tegishli emas."
             log = upsert_adherence_log(
                 db,
                 patient_id=user.id,
@@ -455,6 +473,8 @@ class TelegramService:
             user = db.query(User).filter(User.telegram_id == telegram_id).one_or_none()
             if user is None:
                 return "Avval akkauntni bog'lang."
+            if not self._medication_belongs_to_user(db, user, medication_id):
+                return "Bu dori sizga tegishli emas."
             upsert_adherence_log(
                 db,
                 patient_id=user.id,
@@ -478,6 +498,8 @@ class TelegramService:
             user = db.query(User).filter(User.telegram_id == telegram_id).one_or_none()
             if user is None:
                 return "Avval akkauntni bog'lang."
+            if not self._medication_belongs_to_user(db, user, medication_id):
+                return "Bu dori sizga tegishli emas."
             self.reminder_service.schedule_snooze(user.id, medication_id, scheduled_time, minutes=15)
             return "15 daqiqadan keyin qayta eslataman."
         finally:

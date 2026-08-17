@@ -77,25 +77,40 @@ def test_patient_notification_russian_language(db, doctor_user, patient_user):
 def test_rate_limiter_allows_under_limit():
     limiter = RateLimiter(max_requests=5, window_seconds=60)
     for _ in range(5):
-        limiter.check(user_id=1)  # Should not raise
+        limiter.check(key=1)  # Should not raise
 
 
 def test_rate_limiter_blocks_over_limit():
     from fastapi import HTTPException
     limiter = RateLimiter(max_requests=3, window_seconds=60)
     for _ in range(3):
-        limiter.check(user_id=1)
+        limiter.check(key=1)
     with pytest.raises(HTTPException) as exc_info:
-        limiter.check(user_id=1)
+        limiter.check(key=1)
     assert exc_info.value.status_code == 429
 
 
 def test_rate_limiter_per_user_isolation():
     limiter = RateLimiter(max_requests=2, window_seconds=60)
-    limiter.check(user_id=1)
-    limiter.check(user_id=1)
+    limiter.check(key=1)
+    limiter.check(key=1)
     # User 2 should still be allowed
-    limiter.check(user_id=2)
+    limiter.check(key=2)
+
+
+def test_rate_limiter_string_keys_for_phone_and_ip():
+    from fastapi import HTTPException
+
+    # login_phone_limiter/login_ip_limiter key by phone number / IP strings,
+    # not just integer user ids -- make sure that contract actually holds.
+    limiter = RateLimiter(max_requests=2, window_seconds=60)
+    limiter.check(key="+998901111111")
+    limiter.check(key="+998901111111")
+    with pytest.raises(HTTPException) as exc_info:
+        limiter.check(key="+998901111111")
+    assert exc_info.value.status_code == 429
+    # A different phone number is a separate bucket
+    limiter.check(key="+998902222222")
 
 
 # --- Escalation Timeout Tests ---

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Request, status
 from sqlalchemy import select
 
 from dependencies import DbSession
@@ -6,6 +6,7 @@ from models import User
 from response_utils import serialize_user
 from schemas.user import UserCreate, UserLogin
 from services.auth_service import create_access_token, hash_password, verify_password
+from services.rate_limiter import login_ip_limiter, login_phone_limiter
 
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
@@ -41,8 +42,12 @@ def register(payload: UserCreate, db: DbSession):
 
 
 @router.post("/login")
-def login(payload: UserLogin, db: DbSession):
+def login(payload: UserLogin, request: Request, db: DbSession):
     """Authenticate a user and return an access token."""
+    if request.client is not None:
+        login_ip_limiter.check(request.client.host)
+    login_phone_limiter.check(payload.phone)
+
     user = db.scalar(select(User).where(User.phone == payload.phone))
     if user is None or not verify_password(payload.password, user.password_hash):
         raise _http_error(status.HTTP_401_UNAUTHORIZED, "INVALID_CREDENTIALS", "Telefon yoki parol noto'g'ri")
